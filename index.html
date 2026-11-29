@@ -1985,8 +1985,8 @@
     if(opts){for(var k in opts){o[k]=opts[k];}}
     return slot("run",label,o);
   }
-  function wgt(label,form){
-    return slot("weight",label,{form:form,short:label});
+  function wgt(label,form,short){
+    return slot("weight",label,{form:form,short:short||label});
   }
   function easy450(){return runP(4.5,"이지 러닝 4.5km · 약 36분",{short:"이지 4.5km",timeDetail:"야외 · 존2 130~143bpm · 7′50″~8′00″/km · LSD 다음 날 회복"});}
   function easy500(){return runP(5,"야외 러닝 5km · 약 40분",{short:"야외 5km",timeDetail:"존2 130~143bpm · 7′50″~8′00″/km · 146 넘으면 30초 걷기"});}
@@ -2003,21 +2003,21 @@
     {d:4, morning:mob("모빌리티 10분"), lunch:wgt(B_W,"B"), evening:bike(), status:"planned"},
     {d:5, morning:restD("휴식 · 걷기 (일요일 LSD 전)"), lunch:none(), evening:none(), status:"planned"},
     {d:6, morning:lsd(8,62), lunch:none(), evening:none(), key:true, status:"planned"},
-    {d:7, morning:easy450(), lunch:wgt(U_W,"UPPER_SS"), evening:bike(), status:"planned"},
+    {d:7, morning:easy450(), lunch:wgt(U_W,"UPPER_SS","상체 24세트"), evening:bike(), status:"planned"},
     {d:8, morning:easy500(), lunch:none(), evening:bike(), status:"planned"},
     {d:9, morning:mob("모빌리티 · 코어 10분"), lunch:wgt(A_W,"A"), evening:bike(), status:"planned"},
     {d:10, morning:mob("모빌리티 · 허리 보완"), lunch:interval(), evening:bike(), status:"planned"},
     {d:11, morning:mob("모빌리티 10분"), lunch:wgt(B_W,"B"), evening:bike(), status:"planned"},
     {d:12, morning:restD("휴식 · 걷기 (일요일 LSD 전)"), lunch:none(), evening:none(), status:"planned"},
     {d:13, morning:lsd(10,78), lunch:none(), evening:none(), key:true, status:"planned"},
-    {d:14, morning:easy450(), lunch:wgt(U_W,"UPPER_SS"), evening:bike(), status:"planned"},
+    {d:14, morning:easy450(), lunch:wgt(U_W,"UPPER_SS","상체 24세트"), evening:bike(), status:"planned"},
     {d:15, morning:easy500(), lunch:none(), evening:bike(), status:"planned"},
     {d:16, morning:mob("모빌리티 · 코어 10분"), lunch:wgt(A_W,"A"), evening:bike(), status:"planned"},
     {d:17, morning:mob("모빌리티 · 허리 보완"), lunch:tempo(), evening:bike(), status:"planned"},
     {d:18, morning:mob("모빌리티 10분"), lunch:wgt(B_W,"B"), evening:bike(), status:"planned"},
     {d:19, morning:restD("휴식 · 걷기 (일요일 LSD 전)"), lunch:none(), evening:none(), status:"planned"},
     {d:20, morning:lsd(10,78), lunch:none(), evening:none(), key:true, status:"planned"},
-    {d:21, morning:easy450(), lunch:wgt(U_W,"UPPER_SS"), evening:bike(), status:"planned"},
+    {d:21, morning:easy450(), lunch:wgt(U_W,"UPPER_SS","상체 24세트"), evening:bike(), status:"planned"},
     {d:22, morning:easy500(), lunch:none(), evening:bike(), status:"planned"},
     {d:23, morning:mob("모빌리티 · 코어 10분"), lunch:wgt(A_W,"A"), evening:bike(), status:"planned"},
     {d:24, morning:mob("모빌리티 · 허리 보완"), lunch:interval(), evening:bike(), status:"planned"},
@@ -2025,7 +2025,7 @@
       note:"크리스마스 — 헬스장 운영 시간 확인. 휴관이면 플랭크·코어로 대체하고 B형은 12/26(토)로 미룬다."},
     {d:26, morning:restD("휴식 · 걷기 (일요일 LSD 전)"), lunch:none(), evening:none(), status:"planned"},
     {d:27, morning:lsd(12,94), lunch:none(), evening:none(), key:true, status:"planned"},
-    {d:28, morning:easy450(), lunch:wgt(U_W,"UPPER_SS"), evening:bike(), status:"planned"},
+    {d:28, morning:easy450(), lunch:wgt(U_W,"UPPER_SS","상체 24세트"), evening:bike(), status:"planned"},
     {d:29, morning:easy500(), lunch:none(), evening:bike(), status:"planned"},
     {d:30, morning:mob("모빌리티 · 코어 10분"), lunch:wgt(A_W,"A"), evening:bike(), status:"planned"},
     {d:31, morning:mob("모빌리티 · 허리 보완"), lunch:tempo(), evening:bike(), status:"planned",
