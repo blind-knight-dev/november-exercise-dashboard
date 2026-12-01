@@ -2271,7 +2271,7 @@
       DAYS_12.forEach(function(d){
         if(d.d<w.from||d.d>w.to){return;}
         var s=runSlot(d);
-        if(s&&s.km){sum+=s.km;cnt++;dates.push(d.d);}
+        if(s&&s.km){sum+=(s.planKm!=null?s.planKm:s.km);cnt++;dates.push(d.d);}
       });
       var div=document.createElement("div"); div.className="week";
       div.innerHTML='<div class="wl"></div><div class="wv"></div><div class="small muted"></div>';
