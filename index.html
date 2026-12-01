@@ -36,7 +36,6 @@
   p{margin:0}
   .sub{color:var(--muted);margin-top:6px;font-size:14px}
   .sub b{color:var(--ink)}
-  .clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--green-ink);background:var(--green-soft);border-radius:99px;padding:1px 8px;letter-spacing:.01em}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
   section{margin-top:22px}
   .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -209,6 +208,26 @@
   .month-tab[aria-pressed="true"]{background:var(--green);color:#fff}
   @media (prefers-color-scheme: dark){.month-tab[aria-pressed="true"]{color:#0d130f}}
   .month-panel[hidden]{display:none!important}
+  /* 상단 운동 시간 바 — 탭 바로 아래, 스크롤해도 상단에 붙어 있는다 (2026-12-01) */
+  .durbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
+    background:var(--green);color:#fff;border-radius:12px;padding:11px 16px;margin:0 0 18px;box-shadow:var(--shadow);
+    font-variant-numeric:tabular-nums}
+  .durbar[hidden]{display:none!important}
+  .durbar .db-main{font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .durbar .db-parts{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;font-weight:650}
+  .durbar .db-parts span{white-space:nowrap}
+  .durbar .db-src{font-size:12px;font-weight:650;opacity:.8}
+  .durbar .db-ref{margin-left:auto;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:750}
+  .durbar .db-ref[hidden]{display:none!important}
+  @media (prefers-color-scheme: dark){.durbar{background:#1c6e44}}
+  @media (max-width:760px){
+    .durbar{padding:9px 12px;border-radius:10px;gap:4px 10px}
+    .durbar .db-main{font-size:15px}
+    .durbar .db-parts{font-size:13px}
+    .durbar .db-ref{margin-left:0;font-size:12px}
+  }
+  @media print{.durbar{position:static}}
   .ext-tag{display:inline-block;font-size:11px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:5px;vertical-align:1px;white-space:nowrap}
   .badge.ext{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
   .badge.none{background:transparent;color:var(--muted);border:1px dashed var(--line)}
@@ -235,11 +254,19 @@
     <button type="button" class="month-tab" id="tabMonth10" data-month="10" aria-pressed="false">2026년 10월</button>
   </div>
 
+  <!-- 상단 운동 시간 바 — 고른 탭의 운동 시간(가민 활동 기록)을 맨 위에서 바로 보여 준다 (2026-12-01) -->
+  <div class="durbar" id="durbar" role="group" aria-label="운동 시간 요약">
+    <span class="db-main" id="dbMain">–</span>
+    <span class="db-parts" id="dbParts"></span>
+    <span class="db-src" id="dbSrc"></span>
+    <span class="db-ref" id="dbRef" hidden></span>
+  </div>
+
   <div id="month-11" class="month-panel">
 
   <header>
     <h1>2026년 11월 운동 계획</h1>
-    <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁은 자전거 퇴근 · 주중 저녁 운동 없음 · <b>11월 30일(월) 마감</b> · 기록 기준 11월 30일 20:00 (가민 커넥트 동기화) · 현재 시각 <span class="clock" data-now-clock>--:--</span></p>
+    <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁은 자전거 퇴근 · 주중 저녁 운동 없음 · <b>11월 30일(월) 마감</b> · 기록 기준 11월 30일 20:00 (가민 커넥트 동기화)</p>
   </header>
 
   <!-- KPI -->
@@ -566,7 +593,7 @@
   <header>
     <h1>2026년 12월 운동 계획</h1>
     <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁 운동 없음 (자전거는 동절기 중단) · <b>12월 1일(화)~12월 31일(목) 31일</b> · 주 4회 러닝(화·금 이지 · 목 트레드밀 · 일 LSD) + 주 3회 웨이트(월 상체 · 화 A형 · 금 B형) · <b>월·수·토 다리 휴식</b></p>
-    <p class="sub"><b>오늘 12월 1일(화)</b> · 기록 기준 12월 1일 09:20 (가민 커넥트 조회) · 현재 시각 <span class="clock" data-now-clock>--:--</span></p>
+    <p class="sub"><b>오늘 12월 1일(화)</b> · 기록 기준 12월 1일 09:20 (가민 커넥트 조회)</p>
   </header>
 
   <!-- KPI -->
@@ -1250,6 +1277,8 @@
   /* ---- 운동 시간 KPI ---- */
   var durRunTotal=sumDur(durRun), durWTotal=sumDur(durW), durBTotal=sumDur(durB);
   document.getElementById("kpiTimeTotal").textContent=fmtDur(durRunTotal+durWTotal+durBTotal);
+  /* 상단 운동 시간 바(#durbar)가 같은 값을 쓰도록 넘긴다 (2026-12-01) */
+  window.NOV_DUR={run:durRunTotal, w:durWTotal, b:durBTotal};
   document.getElementById("kpiTimeTotalFoot").textContent="11/1~30 · "+cntDur(durRun)+"회 러닝 + "+wDone+"회 웨이트 + "+bDone+"회 자전거";
   document.getElementById("kpiTimeRun").textContent=fmtDur(durRunTotal);
   document.getElementById("kpiTimeRunFoot").textContent=cntDur(durRun)+"회 · 평균 "+fmtDur(avgDur(durRun))+" · "+fmt(runDone)+"km";
@@ -2190,6 +2219,8 @@
     if((od.run||0)+(od.w||0)+(od.b||0)){tDays++;}
   }
   document.getElementById("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
+  /* 상단 운동 시간 바(#durbar)가 DUR12에서 자동 계산하도록 넘긴다 (2026-12-01) */
+  window.DUR12_TOT={run:tRun, w:tW, b:tB};
   document.getElementById("m12KpiTimeTotalFoot").textContent=tDays?("12월 "+tDays+"일 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):"12월 1일부터 가민 동기화로 채워짐";
   document.getElementById("m12KpiTimeRun").textContent=fmtDur(tRun);
   document.getElementById("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 18회 약 14시간 08분";
@@ -2535,12 +2566,54 @@
   });
   var ORDER=["12","11","10"].filter(function(m){return !!tabs[m];});
   if(ORDER.length<2){return;}
+  /* ---- 상단 운동 시간 바 (탭에 따라 11월 / 12월 요약) ---- */
+  function pad2(n){return (n<10?"0":"")+n;}
+  function durHMS(s){var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return h+":"+pad2(m)+":"+pad2(x);}
+  function durKo(s){
+    if(!s){return "0분";}
+    var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60,o=[];
+    if(h){o.push(h+"시간");}
+    o.push(m+"분"); o.push(x+"초");
+    return o.join(" ");
+  }
+  function renderDurbar(m){
+    var bar=document.getElementById("durbar");
+    if(!bar){return;}
+    var main=document.getElementById("dbMain"), parts=document.getElementById("dbParts");
+    var src=document.getElementById("dbSrc"), ref=document.getElementById("dbRef");
+    var nov=window.NOV_DUR, dec=window.DUR12_TOT;
+    if(m==="11"&&nov){
+      bar.hidden=false;
+      main.textContent="11월 운동 "+durKo(nov.run+nov.w+nov.b);
+      parts.textContent="";
+      [["러닝",nov.run],["웨이트",nov.w],["자전거",nov.b]].forEach(function(p){
+        var s=document.createElement("span"); s.textContent=p[0]+" "+durHMS(p[1]); parts.appendChild(s);
+      });
+      src.textContent="가민 활동 기록 · 11/1~30";
+      ref.hidden=true; ref.textContent="";
+    }else if(m==="12"&&dec){
+      var tot=dec.run+dec.w+dec.b, list=[["러닝",dec.run],["웨이트",dec.w],["자전거",dec.b]].filter(function(p){return p[1]>0;});
+      bar.hidden=false;
+      main.textContent="12월 운동 "+durHMS(tot);
+      parts.textContent=tot?("("+list.map(function(p){return p[0]+" "+durHMS(p[1]);}).join(" · ")+")"):"(아직 기록 없음)";
+      src.textContent="가민 활동 기록 · 12월 누적";
+      if(nov){
+        ref.hidden=false; ref.textContent="";
+        var r1=document.createElement("span"); r1.textContent="11월 확정: 총 "+durHMS(nov.run+nov.w+nov.b);
+        var r2=document.createElement("span"); r2.textContent="· 러닝 "+durHMS(nov.run);
+        ref.appendChild(r1); ref.appendChild(r2);
+      }else{ref.hidden=true; ref.textContent="";}
+    }else{
+      bar.hidden=true;
+    }
+  }
   function show(m){
     ORDER.forEach(function(k){
       var on=(k===m);
       tabs[k].p.hidden=!on;
       tabs[k].b.setAttribute("aria-pressed",String(on));
     });
+    renderDurbar(m);
     document.title="운동 대시보드 — 2026년 "+m+"월";
   }
   ORDER.forEach(function(k){
@@ -2555,21 +2628,6 @@
   else if(hash==="#november"||hash==="#11"){defMonth="11";}
   else if(hash==="#october"||hash==="#10"){defMonth="10";}
   show(defMonth);
-})();
-
-/* ---- 현재 시각 (브라우저 현지 시각 · 1분 단위 유지) ---- */
-(function(){
-  var els=Array.prototype.slice.call(document.querySelectorAll("[data-now-clock]"));
-  if(!els.length){return;}
-  function pad(n){return (n<10?"0":"")+n;}
-  function tick(){
-    var d=new Date();
-    var s=pad(d.getHours())+":"+pad(d.getMinutes());
-    var full=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+s;
-    els.forEach(function(el){el.textContent=s;el.title=full;el.setAttribute("aria-label","현재 시각 "+s);});
-  }
-  tick();
-  setInterval(tick,10000);
 })();
 </script>
 </body>
