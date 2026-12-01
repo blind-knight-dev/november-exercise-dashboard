@@ -36,6 +36,7 @@
   p{margin:0}
   .sub{color:var(--muted);margin-top:6px;font-size:14px}
   .sub b{color:var(--ink)}
+  .clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--green-ink);background:var(--green-soft);border-radius:99px;padding:1px 8px;letter-spacing:.01em}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
   section{margin-top:22px}
   .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -118,6 +119,8 @@
   .schedule tbody tr.today-row{background:var(--today)}
   .date-cell{white-space:nowrap;font-weight:750}
   .date-cell .dow{color:var(--muted);font-weight:600;font-size:13px;margin-left:4px}
+  .dur-chip{display:inline-block;font-size:11.5px;font-weight:800;color:var(--green-ink);background:var(--green-soft);border-radius:99px;padding:1px 7px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+  .dur-chip.none{background:transparent;color:var(--muted);border:1px dashed var(--line);font-weight:600}
   .badge{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;vertical-align:2px;margin-left:6px;white-space:nowrap}
   .badge.today{background:var(--green);color:#fff}
   .badge.key{background:var(--amber-soft);color:var(--amber);border:1px solid currentColor}
@@ -236,7 +239,7 @@
 
   <header>
     <h1>2026년 11월 운동 계획</h1>
-    <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁은 자전거 퇴근 · 주중 저녁 운동 없음 · <b>오늘 11월 30일(월)</b> · 기록 기준 11월 30일 20:00 (가민 커넥트 동기화)</p>
+    <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁은 자전거 퇴근 · 주중 저녁 운동 없음 · <b>11월 30일(월) 마감</b> · 기록 기준 11월 30일 20:00 (가민 커넥트 동기화) · 현재 시각 <span class="clock" data-now-clock>--:--</span></p>
   </header>
 
   <!-- KPI -->
@@ -263,6 +266,31 @@
       <div class="foot">퇴근·복귀 라이딩 · 확인된 실적만 · <span id="kpiBikeKm">–</span></div>
     </div>
   </div>
+
+  <!-- 운동 시간 KPI (가민 활동 기록 시간) -->
+  <div class="kpis act-kpis" aria-label="11월 운동 시간">
+    <div class="kpi">
+      <div class="label">총 운동 시간<span class="per">11/1~30</span></div>
+      <div class="num"><span id="kpiTimeTotal">–</span></div>
+      <div class="foot" id="kpiTimeTotalFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">러닝 시간</div>
+      <div class="num"><span id="kpiTimeRun">–</span></div>
+      <div class="foot" id="kpiTimeRunFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">웨이트 시간</div>
+      <div class="num"><span id="kpiTimeW">–</span></div>
+      <div class="foot" id="kpiTimeWFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">자전거 시간</div>
+      <div class="num"><span id="kpiTimeBike">–</span></div>
+      <div class="foot" id="kpiTimeBikeFoot">–</div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px">운동 시간은 가민 커넥트 활동 기록의 시간(이동·휴식 포함, 시:분:초)이다. 11/2 상체 근력은 가민에 시간이 0:00으로 남아 집계에서 빠졌고, 11/5 하체 B형은 세트만 입력된 초기 기록이라 가민 시간(15:00)이 실제보다 짧게 잡혔을 수 있다.</p>
 
   <!-- 걸음 · 층 KPI -->
   <div class="kpis act-kpis" aria-label="걸음 수·오른 층 한 달 / 일주일">
@@ -538,6 +566,7 @@
   <header>
     <h1>2026년 12월 운동 계획</h1>
     <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁 운동 없음 (자전거는 동절기 중단) · <b>12월 1일(화)~12월 31일(목) 31일</b> · 주 4회 러닝(화·금 이지 · 목 트레드밀 · 일 LSD) + 주 3회 웨이트(월 상체 · 화 A형 · 금 B형) · <b>월·수·토 다리 휴식</b></p>
+    <p class="sub"><b>오늘 12월 1일(화)</b> · 기록 기준 12월 1일 09:20 (가민 커넥트 조회) · 현재 시각 <span class="clock" data-now-clock>--:--</span></p>
   </header>
 
   <!-- KPI -->
@@ -564,6 +593,31 @@
       <div class="foot">12월은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체</div>
     </div>
   </div>
+
+  <!-- 운동 시간 KPI (12월 누적 · 가민 활동 기록 시간) -->
+  <div class="kpis act-kpis" aria-label="12월 운동 시간">
+    <div class="kpi">
+      <div class="label">총 운동 시간<span class="per">12월 누적</span></div>
+      <div class="num"><span id="m12KpiTimeTotal">–</span></div>
+      <div class="foot" id="m12KpiTimeTotalFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">러닝 시간</div>
+      <div class="num"><span id="m12KpiTimeRun">–</span></div>
+      <div class="foot" id="m12KpiTimeRunFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">웨이트 시간</div>
+      <div class="num"><span id="m12KpiTimeW">–</span></div>
+      <div class="foot" id="m12KpiTimeWFoot">–</div>
+    </div>
+    <div class="kpi">
+      <div class="label">자전거 시간</div>
+      <div class="num"><span id="m12KpiTimeBike">–</span></div>
+      <div class="foot">동절기 중단 · 12월 계획 없음</div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px">운동 시간은 가민 커넥트 활동 기록의 시간(이동·휴식 포함, 시:분:초)으로, 실시한 날 20시 동기화에서 채워진다. 계획 시간 — 러닝 18회 약 14시간 08분 · 웨이트 13회.</p>
 
   <!-- 걸음 · 층 KPI -->
   <div class="kpis act-kpis" aria-label="걸음 수·오른 층 (12월 1일부터 집계)">
@@ -854,6 +908,7 @@
           <li>자전거 — 퇴근·복귀 위주 <b>10회 · 67.89km</b> · 최장 11/20 8.57km (11/30 8.56km)</li>
           <li>트레드밀 — 11/19 4.5km · 11/26 템포런 5.98km · 11/12 5.58km</li>
           <li>걸음 수 — 11/1~30 하루 최고 29,580보(11/22) · 휴식일 6,031보(11/28) · 11/30 8,199보(18:45까지)</li>
+          <li>운동 시간 — <b>총 24시간 12분 50초</b> (러닝 13:46:16 · 웨이트 5:12:40 · 자전거 5:13:54) · 34회 · 11/2 상체는 가민 시간 미기록</li>
         </ul>
         <p class="small muted" style="margin-top:10px">12월 목표 111.75km는 11월 계획 113.88km보다 2.13km 적다 — 일요일 LSD를 8→10→10→12km로 4.47km 늘렸지만, 목 안스타 인터벌을 8.30km에서 5.00km로 줄여 2회 6.60km가 빠진 만큼이다.</p>
       </div>
@@ -1151,6 +1206,25 @@
   var wKgByDay={2:8448, 3:10080, 5:13464, 9:9642, 10:9540, 17:9614, 18:17268, 20:11730, 23:9962, 30:9625};
   // Bike distances by date (km) - from Garmin records
   var bKmByDay={4:6.31, 5:7.62, 9:7.60, 10:6.98, 11:7.63, 13:7.03, 18:1.51, 20:8.57, 22:6.08, 30:8.56};
+
+  /* ---- 운동 시간(초) — 가민 커넥트 활동 시간. 상세에 시간이 없는 일자는 2026-12-01 가민 활동 목록에서 확인 ---- */
+  var durRun={1:5744, 4:2089, 6:2848, 8:4197, 10:1779, 12:2401, 15:3963, 16:2733, 18:4482, 19:1800, 20:4461, 22:7437, 26:2252, 29:3390};
+  var durW={2:null, 3:2400, 5:900, 9:2400, 10:2401, 17:2067, 18:1681, 20:2382, 23:2353, 30:2176}; /* 2일 상체는 가민 시간 0:00 */
+  var durB={4:1387, 5:1846, 9:1520, 10:1586, 11:1637, 13:1487, 18:692, 20:3328, 22:2511, 30:2840};
+  function sumDur(m){var t=0;for(var k in m){if(m[k]){t+=m[k];}}return t;}
+  function cntDur(m){var n=0;for(var k in m){if(m[k]){n++;}}return n;}
+  function avgDur(m){var n=cntDur(m);return n?Math.round(sumDur(m)/n):0;}
+  function durDay(d){return (durRun[d]||0)+(durW[d]||0)+(durB[d]||0);}
+  function fmtDur(s){
+    if(!s){return "0:00";}
+    var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    return h+":"+(m<10?"0":"")+m+":"+(sec<10?"0":"")+sec;
+  }
+  function durCell(d){
+    var s=durDay(d);
+    if(!s){return '<span class="dur-chip none">–</span>';}
+    return '<span class="dur-chip" title="러닝 '+fmtDur(durRun[d]||0)+' · 웨이트 '+fmtDur(durW[d]||0)+' · 자전거 '+fmtDur(durB[d]||0)+'">'+fmtDur(s)+'</span>';
+  }
   DAYS.forEach(function(day){
     [day.morning,day.lunch,day.evening].forEach(function(s){
       if(s.kind==="run"){runDaysPlan++; if(s.done){runDaysDone++; runDone+=s.km;}}
@@ -1172,6 +1246,17 @@
   document.getElementById("kpiWeightKg").textContent="총 "+wKg.toLocaleString()+"kg";
   document.getElementById("kpiBike").textContent=bDone+" / "+bPlan+"회";
   document.getElementById("kpiBikeKm").textContent="총 "+fmt(bKm)+"km";
+
+  /* ---- 운동 시간 KPI ---- */
+  var durRunTotal=sumDur(durRun), durWTotal=sumDur(durW), durBTotal=sumDur(durB);
+  document.getElementById("kpiTimeTotal").textContent=fmtDur(durRunTotal+durWTotal+durBTotal);
+  document.getElementById("kpiTimeTotalFoot").textContent="11/1~30 · "+cntDur(durRun)+"회 러닝 + "+wDone+"회 웨이트 + "+bDone+"회 자전거";
+  document.getElementById("kpiTimeRun").textContent=fmtDur(durRunTotal);
+  document.getElementById("kpiTimeRunFoot").textContent=cntDur(durRun)+"회 · 평균 "+fmtDur(avgDur(durRun))+" · "+fmt(runDone)+"km";
+  document.getElementById("kpiTimeW").textContent=fmtDur(durWTotal);
+  document.getElementById("kpiTimeWFoot").textContent=wDone+"회 중 "+cntDur(durW)+"회 기록 · 평균 "+fmtDur(avgDur(durW))+" · 11/2 시간 미기록";
+  document.getElementById("kpiTimeBike").textContent=fmtDur(durBTotal);
+  document.getElementById("kpiTimeBikeFoot").textContent=bDone+"회 · 평균 "+fmtDur(avgDur(durB))+" · "+fmt(bKm)+"km";
 
   /* ---- 걸음 수 · 오른 층 KPI (한 달 11/1~29, 일주일 11/23~29 = 최근 7일) ---- */
   function actKpis(){
@@ -1374,7 +1459,7 @@
       if(day.key){badges+='<span class="badge key">★ 10km</span>';}
       if(day.exceeded){badges+='<span class="badge exceeded">초과 달성</span>';}
       tr.innerHTML=
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">11/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">11/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'<div style="margin-top:3px">'+durCell(day.d)+'</div></td>'+
         '<td class="'+(day.key?"cell-key":"")+'">'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -1399,7 +1484,8 @@
         '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
         '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
         '<div class="slot-row"><span class="slot-label">저녁</span><span>'+cellHtml(day.evening)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>';
+        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>'+
+        '<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+durCell(day.d)+'</span></div>';
       b.addEventListener("click",function(){selectDay(day.d,true);});
       wrap.appendChild(b);
     });
@@ -1436,6 +1522,15 @@
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
       return '<div class="row"><dt>'+label+'</dt><dd>'+escapeHtml(s.label)+extra+st+'</dd></div>';
     }
+    function timeRow(d){
+      var s=durDay(d);
+      if(!s){return '<div class="row"><dt>운동 시간</dt><dd class="muted">가민 활동 기록 없음</dd></div>';}
+      var parts=[];
+      if(durRun[d]){parts.push("러닝 "+fmtDur(durRun[d]));}
+      if(durW[d]){parts.push("웨이트 "+fmtDur(durW[d]));}
+      if(durB[d]){parts.push("자전거 "+fmtDur(durB[d]));}
+      return '<div class="row"><dt>운동 시간</dt><dd><b>'+fmtDur(s)+'</b> <span class="muted">· '+parts.join(" · ")+'</span></dd></div>';
+    }
     var extra="";
     var wslot=day.lunch.kind==="weight"?day.lunch:null;
     if(wslot&&wslot.done&&wslot.detail){
@@ -1448,7 +1543,7 @@
     if(day.key){
       extra+='<div class="extra"><b>목표 지점</b>'+(day.d===8?"10km 2회차 완료 — 1:09:57, 1회차보다 8분 12초 단축. 발목 통증 없음.":day.d===15?"LSD 10km 신기록(PR) — 1:06:03. 이전 최고보다 3분 54초 단축, 평균 심박 21bpm 하락.":day.d===22?"10km 3회차 완료 — 16.39km, 2:03:57. 계획 10km를 6.39km 넘겨 최장 러닝 신기록. 완주 후 우측 무릎 다시 안 좋아짐 — 11/23 경과 보고 후 11월 29일 판단일 페이스 정함.":day.d===29?"판단일 변경 — 10km 목표는 무릎·음주 회복 고려해 8km LSD로 변경, 실제 9.01km 완주 (56:30, 평균 6′16″/km).":"판단일. 10km 3회 통과 시 7′30″ 전후, 아니면 7′45″ 반복 또는 8km.")+'</div>';
     }
-    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 오늘':"")+'</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+'</dl>'+extra;
+    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 오늘':"")+'</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
   }
 
   function renderWeekly(){
@@ -1469,7 +1564,7 @@
       if(day.d===TODAY){trCls.push("today-row");}
       if(day.d===state.selected){trCls.push("selected");}
       return '<tr data-date="'+day.d+'"'+(trCls.length?' class="'+trCls.join(" ")+'"':"")+'>'+
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">11/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">11/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'<div style="margin-top:3px">'+durCell(day.d)+'</div></td>'+
         '<td>'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -2004,7 +2099,7 @@
 
   /* 1안 — 자전기 제외 · 월/수/토 다리 휴식 · 화/금 이지+하체 */
   var DAYS_12=[
-    {d:1, morning:easy500(), lunch:wgt(A_W,"A"), evening:none(), status:"planned"},
+    {d:1, morning:runP(7.79,"러닝 7.79km · 1:05:19",{planKm:5,done:true,short:"야외 러닝 7.79km",timeDetail:"05:28 출발 · 평균 8′23″/km · 평균 심박 140 / 최대 157 · 594kcal · 케이던스 179 · 앞서 05:22 보행 0.44km(5:10.7)",detail:"계획 이지 5km보다 2.79km 길게 · 가민 활동 25250012036"}), lunch:wgt(A_W,"A"), evening:none(), status:"partial"},
     {d:2, morning:mob("모빌리티 · 코어 10분",{timeDetail:"러닝·하체 휴식 · 다리 완전 휴식"}), lunch:none(), evening:none(), status:"planned"},
     {d:3, morning:mob("모빌리티 · 허리 보완"), lunch:tempo(), evening:none(), status:"planned"},
     {d:4, morning:easy450(), lunch:wgt(B_W,"B"), evening:none(), status:"planned"},
@@ -2051,13 +2146,28 @@
     27:"LSD 12km — 12월 최장. 약 94분. 11/22 16.39km 다음으로 긴 거리이고, 이 반응으로 1월 거리를 정한다."
   };
 
+  /* ---- 운동 시간(초) — 12월 누적. 실시한 날 가민 활동 시간을 넣는다 (run/w/b) ---- */
+  var DUR12={1:{run:3919}}; /* 12/1 러닝 1:05:19 (가민 활동 25250012036) */
+  function fmtDur(s){
+    if(!s){return "0:00";}
+    var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    return h+":"+(m<10?"0":"")+m+":"+(sec<10?"0":"")+sec;
+  }
+  function durSum(d){var o=DUR12[d]; if(!o){return 0;} return (o.run||0)+(o.w||0)+(o.b||0);}
+  function durCnt(kind){var n=0;for(var k in DUR12){if(DUR12[k][kind]){n++;}}return n;}
+  function durCell(d){
+    var s=durSum(d);
+    if(!s){return "";}
+    return '<span class="dur-chip" title="러닝 '+fmtDur((DUR12[d]||{}).run||0)+' · 웨이트 '+fmtDur((DUR12[d]||{}).w||0)+' · 자전거 '+fmtDur((DUR12[d]||{}).b||0)+'">'+fmtDur(s)+'</span>';
+  }
+
   /* ---- KPI (계획 거리는 고정값, 나머지는 DAYS_12에서 직접 합산) ---- */
   var RUN_PLAN_KM=111.75; /* 12월 고정 목표 — 실적·수정과 무관하게 목표 분모가 바뀌지 않도록 상수로 둔다 (화 5×5=25 + 목 템포런 6.25×3=18.75 + 목 안스타 5.00×2=10 + 금 4.5×4=18 + 일 LSD 8+10+10+12=40) */
   var runPlanKm=RUN_PLAN_KM, runPlanSum=0, runDoneKm=0, runDaysPlan=0, runDaysDone=0, wPlan=0, wDone=0, bPlan=0, bDone=0;
   DAYS_12.forEach(function(day){
     [day.morning,day.lunch,day.evening].forEach(function(s){
       if(!s){return;}
-      if(s.kind==="run"){runDaysPlan++; runPlanSum+=s.km||0; if(s.done){runDaysDone++; runDoneKm+=(s.km||0);}}
+      if(s.kind==="run"){runDaysPlan++; runPlanSum+=(s.planKm!=null?s.planKm:(s.km||0)); if(s.done){runDaysDone++; runDoneKm+=(s.km||0);}}
       if(s.kind==="weight"){wPlan++; if(s.done){wDone++;}}
       if(s.kind==="bike"){bPlan++; if(s.done){bDone++;}}
     });
@@ -2071,6 +2181,20 @@
   document.getElementById("m12KpiRunDays").textContent=runDaysPlan+"회";
   document.getElementById("m12KpiWeight").textContent=wPlan+"회";
   document.getElementById("m12KpiBike").textContent=bPlan+"회";
+
+  /* ---- 운동 시간 KPI (12월 누적) ---- */
+  var tRun=0,tW=0,tB=0,tDays=0;
+  for(var kd in DUR12){
+    var od=DUR12[kd];
+    tRun+=od.run||0; tW+=od.w||0; tB+=od.b||0;
+    if((od.run||0)+(od.w||0)+(od.b||0)){tDays++;}
+  }
+  document.getElementById("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
+  document.getElementById("m12KpiTimeTotalFoot").textContent=tDays?("12월 "+tDays+"일 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):"12월 1일부터 가민 동기화로 채워짐";
+  document.getElementById("m12KpiTimeRun").textContent=fmtDur(tRun);
+  document.getElementById("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 18회 약 14시간 08분";
+  document.getElementById("m12KpiTimeW").textContent=fmtDur(tW);
+  document.getElementById("m12KpiTimeWFoot").textContent=durCnt("w")+"회 · 계획 13회";
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
   var ACT_12={};
@@ -2221,7 +2345,7 @@
       var badges="";
       if(day.key){badges+='<span class="badge key">★ LSD</span>';}
       tr.innerHTML=
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
         '<td class="'+(day.key?"cell-key":"")+'">'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -2230,7 +2354,7 @@
       tr.addEventListener("click",function(){selectDay(day.d,true);});
       tb.appendChild(tr);
     });
-    document.getElementById("m12CountLine").textContent=shown+"일 표시 중 (12월 전체 31일 · 모두 계획)";
+    document.getElementById("m12CountLine").textContent=shown+"일 표시 중 (12월 전체 31일 · 실시한 날은 가민 동기화로 채워짐)";
   }
 
   function renderCards(){
@@ -2246,7 +2370,8 @@
         '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
         '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
         '<div class="slot-row"><span class="slot-label">저녁</span><span>'+cellHtml(day.evening)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>';
+        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>'+
+        '<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+(durSum(day.d)?durCell(day.d):'<span class="muted">–</span>')+'</span></div>';
       b.addEventListener("click",function(){selectDay(day.d,true);});
       wrap.appendChild(b);
     });
@@ -2292,6 +2417,15 @@
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
       return '<div class="row"><dt>'+label+'</dt><dd>'+esc(s.label)+extra+st+'</dd></div>';
     }
+    function timeRow(d){
+      var s=durSum(d);
+      if(!s){return "";}
+      var o=DUR12[d]||{}, parts=[];
+      if(o.run){parts.push("러닝 "+fmtDur(o.run));}
+      if(o.w){parts.push("웨이트 "+fmtDur(o.w));}
+      if(o.b){parts.push("자전거 "+fmtDur(o.b));}
+      return '<div class="row"><dt>운동 시간</dt><dd><b>'+fmtDur(s)+'</b> <span class="muted">· '+parts.join(" · ")+'</span></dd></div>';
+    }
     var extra="";
     var wslot=day.lunch&&day.lunch.kind==="weight"?day.lunch:null;
     if(wslot&&wslot.form&&FORM_TEXT[wslot.form]){
@@ -2304,7 +2438,7 @@
     if(day.note){
       extra+='<div class="extra"><b>참고</b>'+esc(day.note)+'</div>';
     }
-    box.innerHTML='<h3>12월 '+day.d+'일 ('+dowFor(day.d)+')</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+'</dl>'+extra;
+    box.innerHTML='<h3>12월 '+day.d+'일 ('+dowFor(day.d)+')</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
   }
 
   function renderWeekly(){
@@ -2314,7 +2448,7 @@
       var badges=day.key?'<span class="badge key">★ LSD</span>':"";
       var trCls=(day.d===state.selected)?' class="selected"':"";
       return '<tr data-date="'+day.d+'"'+trCls+'>'+
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
         '<td>'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -2421,6 +2555,21 @@
   else if(hash==="#november"||hash==="#11"){defMonth="11";}
   else if(hash==="#october"||hash==="#10"){defMonth="10";}
   show(defMonth);
+})();
+
+/* ---- 현재 시각 (브라우저 현지 시각 · 1분 단위 유지) ---- */
+(function(){
+  var els=Array.prototype.slice.call(document.querySelectorAll("[data-now-clock]"));
+  if(!els.length){return;}
+  function pad(n){return (n<10?"0":"")+n;}
+  function tick(){
+    var d=new Date();
+    var s=pad(d.getHours())+":"+pad(d.getMinutes());
+    var full=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+s;
+    els.forEach(function(el){el.textContent=s;el.title=full;el.setAttribute("aria-label","현재 시각 "+s);});
+  }
+  tick();
+  setInterval(tick,10000);
 })();
 </script>
 </body>
