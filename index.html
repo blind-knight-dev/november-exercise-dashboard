@@ -1455,7 +1455,7 @@
       if(day.d===state.selected){tr.className+=" selected";}
       var statusCls=day.status==="done"?"done":(day.status==="partial"?"partial":(day.status==="missed"?"none":""));
       var badges="";
-      if(day.d===TODAY){badges+='<span class="badge today">오늘</span>';}
+      if(day.d===TODAY){badges+='<span class="badge today">마감</span>';}
       if(day.key){badges+='<span class="badge key">★ 10km</span>';}
       if(day.exceeded){badges+='<span class="badge exceeded">초과 달성</span>';}
       tr.innerHTML=
@@ -1479,7 +1479,7 @@
       var b=document.createElement("button");
       b.type="button"; b.className="day-card"+(day.d===TODAY?" today-card":"")+(day.d===state.selected?" selected":"");
       b.dataset.date=day.d;
-      var head='11/'+day.d+' ('+dowFor(day.d)+')'+(day.d===TODAY?' <span class="badge today">오늘</span>':"")+(day.key?' <span class="badge key">★ 10km</span>':"")+(day.exceeded?' <span class="badge exceeded">초과 달성</span>':"")+' <span class="badge '+(day.status==="done"?"done":day.status==="partial"?"partial":day.status==="missed"?"none":"")+'">'+statusText(day)+'</span>';
+      var head='11/'+day.d+' ('+dowFor(day.d)+')'+(day.d===TODAY?' <span class="badge today">마감</span>':"")+(day.key?' <span class="badge key">★ 10km</span>':"")+(day.exceeded?' <span class="badge exceeded">초과 달성</span>':"")+' <span class="badge '+(day.status==="done"?"done":day.status==="partial"?"partial":day.status==="missed"?"none":"")+'">'+statusText(day)+'</span>';
       b.innerHTML='<div class="head">'+head+'</div>'+
         '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
         '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
@@ -1543,7 +1543,7 @@
     if(day.key){
       extra+='<div class="extra"><b>목표 지점</b>'+(day.d===8?"10km 2회차 완료 — 1:09:57, 1회차보다 8분 12초 단축. 발목 통증 없음.":day.d===15?"LSD 10km 신기록(PR) — 1:06:03. 이전 최고보다 3분 54초 단축, 평균 심박 21bpm 하락.":day.d===22?"10km 3회차 완료 — 16.39km, 2:03:57. 계획 10km를 6.39km 넘겨 최장 러닝 신기록. 완주 후 우측 무릎 다시 안 좋아짐 — 11/23 경과 보고 후 11월 29일 판단일 페이스 정함.":day.d===29?"판단일 변경 — 10km 목표는 무릎·음주 회복 고려해 8km LSD로 변경, 실제 9.01km 완주 (56:30, 평균 6′16″/km).":"판단일. 10km 3회 통과 시 7′30″ 전후, 아니면 7′45″ 반복 또는 8km.")+'</div>';
     }
-    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 오늘':"")+'</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
+    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 마감':"")+'</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
   }
 
   function renderWeekly(){
@@ -1556,7 +1556,7 @@
     var nextMon=thisMon+7;
     function rowHtml(day){
       var badges="";
-      if(day.d===TODAY){badges+='<span class="badge today">오늘</span>';}
+      if(day.d===TODAY){badges+='<span class="badge today">마감</span>';}
       if(day.key){badges+='<span class="badge key">★ 10km</span>';}
       if(day.exceeded){badges+='<span class="badge exceeded">초과 달성</span>';}
       var statusCls=day.status==="done"?"done":(day.status==="partial"?"partial":(day.status==="missed"?"none":""));
