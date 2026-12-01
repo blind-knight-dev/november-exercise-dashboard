@@ -641,7 +641,7 @@
     <div class="kpi">
       <div class="label">자전거 시간</div>
       <div class="num"><span id="m12KpiTimeBike">–</span></div>
-      <div class="foot">동절기 중단 · 12월 계획 없음</div>
+      <div class="foot" id="m12KpiTimeBikeFoot">동절기 중단 · 12월 계획 없음</div>
     </div>
   </div>
   <p class="small muted" style="margin-top:8px">운동 시간은 가민 커넥트 활동 기록의 시간(이동·휴식 포함, 시:분:초)으로, 실시한 날 20시 동기화에서 채워진다. 계획 시간 — 러닝 18회 약 14시간 08분 · 웨이트 13회.</p>
@@ -2230,6 +2230,8 @@
   document.getElementById("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 18회 약 14시간 08분";
   document.getElementById("m12KpiTimeW").textContent=fmtDur(tW);
   document.getElementById("m12KpiTimeWFoot").textContent=durCnt("w")+"회 · 계획 13회";
+  document.getElementById("m12KpiTimeBike").textContent=fmtDur(tB);
+  document.getElementById("m12KpiTimeBikeFoot").textContent=durCnt("b")?durCnt("b")+"회 · 계획 없음(동절기 중단)":"동절기 중단 · 12월 계획 없음";
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
   var ACT_12={1:{s:20266,f:10,dn:12,note:"19:30 동기화까지"}}; /* 12/1 걸음 · 오른 층 · 내려간 층 (가민 보고서) */
