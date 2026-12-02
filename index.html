@@ -65,6 +65,18 @@
   .bar{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
   .bar i{display:block;height:100%;background:var(--green);border-radius:99px}
 
+  /* 달성 게이지 — 러닝·웨이트·자전거 월 달성률 (2026-12-02) */
+  .gauges{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:15px}
+  .gauge .g-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  .gauge .g-name{font-weight:800;font-size:15px;letter-spacing:-.01em}
+  .gauge .g-val{font-variant-numeric:tabular-nums;font-size:15px;font-weight:800}
+  .gauge .g-val .plan{color:var(--muted);font-weight:650;font-size:13.5px}
+  .gauge .g-val .pct{color:var(--green-ink);margin-left:8px}
+  .gauge .g-bar{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:7px}
+  .gauge .g-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .gauge .g-foot{font-size:12.5px;color:var(--muted);margin-top:5px}
+  @media (max-width:760px){.gauges{padding:16px}}
+
   /* Achievement green box */
   .achieve{background:var(--green);color:#fff;border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
   @media (prefers-color-scheme: dark){.achieve{background:#1c6e44}}
@@ -293,6 +305,31 @@
       <div class="foot">퇴근·복귀 라이딩 · 확인된 실적만 · <span id="kpiBikeKm">–</span></div>
     </div>
   </div>
+
+  <!-- 달성 게이지 — 러닝·웨이트·자전거 (2026-12-02 추가) -->
+  <section aria-labelledby="gaugeH11">
+    <div class="section-head">
+      <h2 id="gaugeH11">11월 달성 게이지</h2>
+      <span class="note">실적 / 목표 · 달성률 · 러닝 · 웨이트 · 자전거</span>
+    </div>
+    <div class="gauges">
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">러닝</span><span class="g-val"><span id="g11RunVal">–</span><span class="pct" id="g11RunPct"></span></span></div>
+        <div class="g-bar" aria-hidden="true"><i id="g11RunBar" style="width:0%"></i></div>
+        <div class="g-foot">계획 16일 중 14일 · 11월 30일 마감 · 목표 113.88km(고정)</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">웨이트</span><span class="g-val"><span id="g11WVal">–</span><span class="pct" id="g11WPct"></span></span></div>
+        <div class="g-bar" aria-hidden="true"><i id="g11WBar" style="width:0%"></i></div>
+        <div class="g-foot">총 109,373kg · 상체 5 · 하체 A형 3 · B형 2</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">자전거</span><span class="g-val"><span id="g11BVal">–</span><span class="pct" id="g11BPct"></span></span></div>
+        <div class="g-bar" aria-hidden="true"><i id="g11BBar" style="width:0%"></i></div>
+        <div class="g-foot">총 67.89km · 퇴근·복귀 위주</div>
+      </div>
+    </div>
+  </section>
 
   <!-- 운동 시간 KPI (가민 활동 기록 시간) -->
   <div class="kpis act-kpis" aria-label="11월 운동 시간">
@@ -593,7 +630,7 @@
   <header>
     <h1>2026년 12월 운동 계획</h1>
     <p class="sub">평일 아침 5시 출발 · 주말 아침 7~8시 출발 · 평일 저녁 운동 없음 (자전거는 동절기 중단) · <b>12월 1일(화)~12월 31일(목) 31일</b> · 주 4회 러닝(화·금 이지 · 목 트레드밀 · 일 LSD) + 주 3회 웨이트(월 상체 · 화 A형 · 금 B형) · <b>월·수·토 다리 휴식</b></p>
-    <p class="sub"><b>오늘 12월 2일(수)</b> · 기록 기준 12월 2일 12:35 (가민 커넥트 동기화)</p>
+    <p class="sub"><b>오늘 12월 2일(수)</b> · 기록 기준 12월 2일 19:20 (가민 커넥트 동기화)</p>
   </header>
 
   <!-- KPI -->
@@ -620,6 +657,30 @@
       <div class="foot" id="m12KpiBikeFoot">12월은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체</div>
     </div>
   </div>
+
+  <!-- 달성 게이지 — 러닝·웨이트·자전거 (2026-12-02 추가) -->
+  <section aria-labelledby="gaugeH12">
+    <div class="section-head">
+      <h2 id="gaugeH12">12월 달성 게이지</h2>
+      <span class="note">실적 / 목표 · 달성률 · 러닝 · 웨이트 · 자전거</span>
+    </div>
+    <div class="gauges">
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">러닝</span><span class="g-val"><span id="g12RunVal">–</span><span class="pct" id="g12RunPct"></span></span></div>
+        <div class="g-bar" aria-hidden="true"><i id="g12RunBar" style="width:0%"></i></div>
+        <div class="g-foot">계획 18회 중 <span id="g12RunDays">–</span> · 12월 2일 기준 · 목표 111.75km(고정)</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">웨이트</span><span class="g-val"><span id="g12WVal">–</span><span class="pct" id="g12WPct"></span></span></div>
+        <div class="g-bar" aria-hidden="true"><i id="g12WBar" style="width:0%"></i></div>
+        <div class="g-foot">12/2 하체 A형 18세트 10,830kg (12/1 계획 보충) · 계획 13회</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">자전거</span><span class="g-val"><span id="g12BVal">–</span></span></div>
+        <div class="g-foot">12/1 8.21km · 12/2 7.68km — 계획에 없던 저녁 라이딩</div>
+      </div>
+    </div>
+  </section>
 
   <!-- 운동 시간 KPI (12월 누적 · 가민 활동 기록 시간) -->
   <div class="kpis act-kpis" aria-label="12월 운동 시간">
@@ -675,8 +736,8 @@
     <div class="achieve">
       <h2 id="m12AchieveH">12월 달성 현황 · 계획</h2>
       <ul>
-        <li><span class="check" aria-hidden="true">✓</span><span><span class="who">12/1(화) 실시</span> — 새벽 야외 러닝 7.79km 1:05:19 (계획 이지 5km보다 2.79km 길게 · ONEMIX 첫 착용 · 평균 140bpm) · 점심 하체 A형은 <b>12/2(수) 보충 완료</b>(주간 보충 인정 → 12/1 완료) · 저녁 자전거 8.21km 37:50 (계획 외) · 걸음 20,266보 · 오른 층 10층 / 내려간 층 12층</span></li>
-        <li><span class="check" aria-hidden="true">✓</span><span><span class="who">12/2(수) 실시</span> — 점심 하체 A형 <b>18세트 210회 10,830kg · 36:33</b> (평균 130 / 최대 171bpm · 336kcal · 가민 활동 25263620653) · 계획(러닝·하체 휴식 + 모빌리티) 대신 12/1 A형을 하루 미뤄 수행 · 루틴은 이날 내용으로 확정</span></li>
+        <li><span class="check" aria-hidden="true">✓</span><span><span class="who">12/1(화) 실시</span> — 새벽 야외 러닝 7.79km 1:05:19 (계획 이지 5km보다 2.79km 길게 · ONEMIX 첫 착용 · 평균 140bpm) · 점심 하체 A형은 <b>12/2(수) 보충 완료</b>(주간 보충 인정 → 12/1 완료) · 저녁 자전거 8.21km 37:50 (계획 외) · 걸음 20,296보 (최종) · 오른 층 10층 / 내려간 층 12층</span></li>
+        <li><span class="check" aria-hidden="true">✓</span><span><span class="who">12/2(수) 실시</span> — 점심 하체 A형 <b>18세트 210회 10,830kg · 36:33</b> (평균 130 / 최대 171bpm · 336kcal · 가민 활동 25263620653) · 계획(러닝·하체 휴식 + 모빌리티) 대신 12/1 A형을 하루 미뤄 수행 · 루틴은 이날 내용으로 확정 · 저녁 자전거 <b>7.68km · 27:17</b> (계획 외 · 17:38 출발 · 평균 심박 116 / 최대 133) · 걸음 8,524보 · 오른 층 3층 / 내려간 층 3층 (09:30 동기화까지)</span></li>
         <li><span class="check" aria-hidden="true">○</span><span><span class="who">주 4회 러닝 — 18회 111.75km</span> — 화 야외 이지 5km 5회 · 금 가벼운 이지 4.5km 4회 · 목 트레드밀 5회(템포런 3 · 안스타 인터벌 2) · 일 LSD 4회 40km</span></li>
         <li><span class="check" aria-hidden="true">○</span><span><span class="who">주 3회 웨이트 — 13회</span> — 월 상체 슈퍼세트 24세트 4회 · 화 하체 A형 5회 · 금 하체 B형 4회</span></li>
         <li><span class="check" aria-hidden="true">○</span><span><span class="who">주말 LSD 4회</span> — 12/6 8km → 12/13 10km → 12/20 10km → 12/27 12km · 존2 130~143bpm · 7′30″~8′00″/km · KS900</span></li>
@@ -949,8 +1010,9 @@
           <li>VO₂ Max 43 (보통 · 11/28 42 → 11/29 상승) · 젖산 역치 171bpm / 5:46/km</li>
           <li>존2 — 130~143bpm (만 38세 · 안정심박 53bpm 기준)</li>
           <li>레이스 예상 (11/19) — 5K 26:44 · 10K 58:08 · 하프 2:18:13</li>
-          <li>러닝화 (12/1 20:10 가민 장비 페이지) — KS900 25.9/500km (4활동) · Novablast 6 10.5/650km (2활동) · EVO SL 12.1/600km (3활동) · ONEMIX O-Suspension <b>8.2/600km</b> (2활동 · 12/1 러닝 7.79 + 보행 0.44)</li>
+          <li>러닝화 (12/2 19:15 가민 장비 페이지) — KS900 25.9/500km (4활동) · Novablast 6 10.5/650km (2활동) · EVO SL 12.1/600km (3활동) · ONEMIX O-Suspension <b>8.2/600km</b> (2활동 · 12/1 러닝 7.79 + 보행 0.44) · 12/2 자전거는 장비 미지정이라 변동 없음</li>
           <li>11/30 트레이닝 상태 — 생산적 · 단기 부하 476(최적) · HRV 54ms(불균형) · VO₂ Max 43 · 11/30 수면 62점</li>
+          <li>12/2 트레이닝 상태 — 생산적 (부하 포커스 무산소 부족) · 단기 부하 511(최적) · HRV 53ms(불균형) · VO₂ Max 43 · 체중 측정 없음 (최신 11/30 86.2kg)</li>
           <li>12/1 트레이닝 상태 — 생산적 (부하 포커스 무산소 부족) · 단기 부하 477(최적) · HRV 53ms(불균형) · VO₂ Max 43 · 수면 86점 (6시간 36분, 22:24~05:01) · 바디 배터리 17 · 준비 상태 58 · 안정시 심박 56bpm · 체중 측정 없음 (최신 11/30 86.2kg)</li>
         </ul>
         <p class="small muted" style="margin-top:10px">12월 배치 — KS900은 LSD(일요일) · Novablast 6은 트레드밀(목요일)이 기본이다.</p>
@@ -973,7 +1035,7 @@
     </div>
   </section>
 
-  <footer>2026년 12월은 계획 탭이다. 계획 거리는 추정치이고, 실시한 날은 가민 커넥트 동기화로 실적·걸음 수·오른 층이 채워진다. 구성 — 주 4회 러닝(화 야외 이지 5km · 금 가벼운 이지 4.5km · 목 트레드밀 템포런/안스타 인터벌 · 일 LSD) · 주 3회 웨이트(월 상체 · 화 A형 · 금 B형) · 월·수·토 다리 휴식 = 러닝 18회 111.75km · 웨이트 13회. 12월은 자전거 퇴근 없음(동절기 중단). 트레드밀 워크아웃은 가민에 등록된 1767076651(템포런 6.25km·40분)과 1776704691(안스타 인터벌 5.00km·약 36분)을 그대로 쓴다.<br>12/1 실적 — 러닝 7.79km 1:05:19 · 자전거 8.21km 37:50 · 보행 0.44km 5:10.7 · 걸음 20,266보 (19:30 동기화까지, 목표 13,330 달성) · 오른 층 10층 / 내려간 층 12층 · 체중 측정 없음 · 러닝화 ONEMIX 8.2km · 점심 하체 A형은 12/2(수)로 보충해 주간 단위 완료 처리.<br>12/2 실적 — 점심 하체 A형 18세트 210회 10,830kg · 36:33 (가민 활동 25263620653 · 12/1 계획의 보충 실시, 실적은 이날 한 번만 집계).<br>11월 실적·몸 상태 수치는 11월 30일 20:00 가민 커넥트 조회값(11월 확정치)이다. 12월 실적은 12월 1일 20:10 가민 커넥트 조회값이다.</footer>
+  <footer>2026년 12월은 계획 탭이다. 계획 거리는 추정치이고, 실시한 날은 가민 커넥트 동기화로 실적·걸음 수·오른 층이 채워진다. 구성 — 주 4회 러닝(화 야외 이지 5km · 금 가벼운 이지 4.5km · 목 트레드밀 템포런/안스타 인터벌 · 일 LSD) · 주 3회 웨이트(월 상체 · 화 A형 · 금 B형) · 월·수·토 다리 휴식 = 러닝 18회 111.75km · 웨이트 13회. 12월은 자전거 퇴근 없음(동절기 중단). 트레드밀 워크아웃은 가민에 등록된 1767076651(템포런 6.25km·40분)과 1776704691(안스타 인터벌 5.00km·약 36분)을 그대로 쓴다.<br>12/1 실적 — 러닝 7.79km 1:05:19 · 자전거 8.21km 37:50 · 보행 0.44km 5:10.7 · 걸음 20,296보 (최종, 목표 13,330 달성) · 오른 층 10층 / 내려간 층 12층 · 체중 측정 없음 · 러닝화 ONEMIX 8.2km · 점심 하체 A형은 12/2(수)로 보충해 주간 단위 완료 처리.<br>12/2 실적 — 점심 하체 A형 18세트 210회 10,830kg · 36:33 (가민 활동 25263620653 · 12/1 계획의 보충 실시, 실적은 이날 한 번만 집계) · 저녁 자전거 7.68km 27:17 (가민 활동 25265559608, 계획 외) · 걸음 8,524보 · 오른 층 3층 / 내려간 층 3층 (09:30 동기화까지).<br>11월 실적·몸 상태 수치는 11월 30일 20:00 가민 커넥트 조회값(11월 확정치)이다. 12월 실적은 12월 2일 19:20 가민 커넥트 조회값이다.</footer>
 
   </div><!-- /#month-12 -->
 
@@ -1008,6 +1070,28 @@
       <div class="foot">거리 확인 6회 43.26km · 가민 확인 2회 17.65km</div>
     </div>
   </div>
+
+  <!-- 달성 게이지 — 러닝·웨이트·자전거 (2026-12-02 추가) -->
+  <section aria-labelledby="gaugeH10">
+    <div class="section-head">
+      <h2 id="gaugeH10">10월 달성 게이지</h2>
+      <span class="note">실적 · 러닝 · 웨이트 · 자전거 · 10월은 계획 없이 기록만 남은 달</span>
+    </div>
+    <div class="gauges">
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">러닝</span><span class="g-val">12회 · 67.85km<span class="plan"> · 계획 없음(기록월)</span></span></div>
+        <div class="g-foot">10/25 10km 완주 포함 · 가민 실측 10/28 5.07km</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">웨이트</span><span class="g-val">5회<span class="plan"> · 계획 없음(기록월)</span></span></div>
+        <div class="g-foot">10/6·13·16·20·30 · 모두 트레드밀 포함</div>
+      </div>
+      <div class="gauge">
+        <div class="g-head"><span class="g-name">자전거</span><span class="g-val">9회<span class="plan"> · 계획 없음(기록월)</span></span></div>
+        <div class="g-foot">거리 확인 6회 43.26km · 가민 확인 2회 17.65km</div>
+      </div>
+    </div>
+  </section>
 
   <!-- 걸음 · 층 KPI -->
   <div class="kpis act-kpis" aria-label="10월 걸음 수·오른 층 (가민 실측)">
@@ -1278,6 +1362,20 @@
   document.getElementById("kpiWeightKg").textContent="총 "+wKg.toLocaleString()+"kg";
   document.getElementById("kpiBike").textContent=bDone+" / "+bPlan+"회";
   document.getElementById("kpiBikeKm").textContent="총 "+fmt(bKm)+"km";
+
+  /* ---- 11월 달성 게이지 (2026-12-02) — DAYS 집계값과 확정 목표를 그대로 쓴다 ---- */
+  (function(){
+    function fill(id,doneStr,planStr,doneNum,planNum){
+      var v=document.getElementById(id+"Val"), p=document.getElementById(id+"Pct"), b=document.getElementById(id+"Bar");
+      if(v){v.innerHTML=doneStr+' <span class="plan">/ '+planStr+'</span>';}
+      var r=planNum?doneNum/planNum:0;
+      if(p){p.textContent=planNum?(Math.round(r*100)+"%"):"—";}
+      if(b){b.style.width=(planNum?Math.min(100,r*100):0)+"%";}
+    }
+    fill("g11Run",fmt(runDone),fmt(runPlan)+"km",runDone,runPlan);
+    fill("g11W",wDone,wPlan+"회",wDone,wPlan);
+    fill("g11B",bDone,bPlan+"회",bDone,bPlan);
+  })();
 
   /* ---- 운동 시간 KPI ---- */
   var durRunTotal=sumDur(durRun), durWTotal=sumDur(durW), durBTotal=sumDur(durB);
@@ -2134,7 +2232,7 @@
   /* 1안 — 자전기 제외 · 월/수/토 다리 휴식 · 화/금 이지+하체 */
   var DAYS_12=[
     {d:1, morning:runP(7.79,"러닝 7.79km · 1:05:19",{planKm:5,done:true,short:"야외 러닝 7.79km",timeDetail:"05:28 출발 · 평균 8′23″/km · 평균 심박 140 / 최대 157 · 594kcal · 케이던스 179 · 앞서 05:22 보행 0.44km(5:10.7)",detail:"계획 이지 5km보다 2.79km 길게 · ONEMIX O-Suspension 첫 착용 · 가민 활동 25250012036"}), lunch:slot("weight","하체 A형",{form:"A",short:"A형 · 12/2 보충",makeup:"12/2(수) 보충 완료",detail:"12/1 점심에는 가민 근력 기록 없음 (20:10 조회) · 같은 주 12/2(수) 점심에 실시한 A형(18세트 210회 10,830kg · 36:33 · 가민 활동 25263620653)을 이 계획의 실적으로 인정 — 주간 보충 완료 기준"}), evening:slot("bike","저녁 자전거 8.21km · 37:50",{km:8.21,noPlan:true,done:true,short:"자전거 8.21km",timeDetail:"13.0km/h (이동 14.3 · 최고 30.2) · 평균 심박 103 / 최대 125 · 203kcal · 상승 13m / 하강 55m · 중고강도 28분 · 운동 부하 9",detail:"12월 계획에 없는 자전거(동절기 중단)지만 저녁에 실제 기록 · 장비 미지정 · 가민 활동 25253891775"}), status:"done"},
-    {d:2, morning:mob("모빌리티 · 코어 10분",{timeDetail:"러닝·하체 휴식 · 다리 완전 휴식 · 모빌리티 실시 여부 미확인"}), lunch:slot("weight","하체 A형",{form:"A",noPlan:true,done:true,short:"A형 · 12/1 보충",makeup:"12/1 보충",timeDetail:"11:49 시작 · 36:33 · 평균 심박 130 / 최대 171 · 336kcal · 12/1 계획을 하루 미뤄 실시",detail:"데드리프트 100×7×3 · 힙쓰러스트 120×12×3(세트 끝 10초 버티기) · 힙어브덕션 110×12×3 · 백익스텐션 10×15×3 · 스텝업 맨몸 20회×2(좌상·우상·좌하·우하 / 우상·좌상·우하·좌하) · 데드버그 8×2 & 버드독 8×2 · 총 18세트 210회 10,830kg · 가민 활동 25263620653"}), evening:none(), status:"partial"},
+    {d:2, morning:mob("모빌리티 · 코어 10분",{timeDetail:"러닝·하체 휴식 · 다리 완전 휴식 · 모빌리티 실시 여부 미확인"}), lunch:slot("weight","하체 A형",{form:"A",noPlan:true,done:true,short:"A형 · 12/1 보충",makeup:"12/1 보충",timeDetail:"11:49 시작 · 36:33 · 평균 심박 130 / 최대 171 · 336kcal · 12/1 계획을 하루 미뤄 실시",detail:"데드리프트 100×7×3 · 힙쓰러스트 120×12×3(세트 끝 10초 버티기) · 힙어브덕션 110×12×3 · 백익스텐션 10×15×3 · 스텝업 맨몸 20회×2(좌상·우상·좌하·우하 / 우상·좌상·우하·좌하) · 데드버그 8×2 & 버드독 8×2 · 총 18세트 210회 10,830kg · 가민 활동 25263620653"}), evening:slot("bike","저녁 자전거 7.68km · 27:17",{km:7.68,noPlan:true,done:true,short:"자전거 7.68km",timeDetail:"17:38 출발 · 27:17 (이동 25:19) · 평균 16.9km/h (이동 18.2 · 최고 32.3) · 평균 심박 116 / 최대 133 · 205kcal · 상승 3m / 하강 53m · 회복 HR 14 · 운동 부하 18 · 중고강도 31분 · 14.4°C 흐림",detail:"12월 계획에 없는 자전거(동절기 중단)지만 저녁에 실제 기록 · 장비 미지정 · 가민 활동 25265559608"}), status:"partial"},
     {d:3, morning:mob("모빌리티 · 허리 보완"), lunch:tempo(), evening:none(), status:"planned"},
     {d:4, morning:easy450(), lunch:wgt(B_W,"B"), evening:none(), status:"planned"},
     {d:5, morning:restD("완전 휴식"), lunch:none(), evening:none(), status:"planned"},
@@ -2181,7 +2279,7 @@
   };
 
   /* ---- 운동 시간(초) — 12월 누적. 실시한 날 가민 활동 시간을 넣는다 (run/w/b) ---- */
-  var DUR12={1:{run:3919,b:2270},2:{w:2193}}; /* 12/1 러닝 1:05:19 (25250012036) · 자전거 37:50 (25253891775) · 12/2 하체 A형 36:33 (25263620653) */
+  var DUR12={1:{run:3919,b:2270},2:{w:2193,b:1637}}; /* 12/1 러닝 1:05:19 (25250012036) · 자전거 37:50 (25253891775) · 12/2 하체 A형 36:33 (25263620653) · 자전거 27:17 (25265559608) */
   function fmtDur(s){
     if(!s){return "0:00";}
     var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
@@ -2215,6 +2313,23 @@
   document.getElementById("m12KpiRunDays").textContent=runDaysPlan+"회";
   document.getElementById("m12KpiWeight").textContent=wPlan+"회";
   document.getElementById("m12KpiBike").textContent=bPlan+"회";
+
+  /* ---- 12월 달성 게이지 (2026-12-02) — 자전거는 계획 0회라 나눗셈 없이 실시만 표기 ---- */
+  (function(){
+    function fill(id,doneStr,planStr,doneNum,planNum){
+      var v=document.getElementById(id+"Val"), p=document.getElementById(id+"Pct"), b=document.getElementById(id+"Bar");
+      if(v){v.innerHTML=doneStr+' <span class="plan">/ '+planStr+'</span>';}
+      var r=planNum?doneNum/planNum:0;
+      if(p){p.textContent=planNum?(Math.round(r*100)+"%"):"—";}
+      if(b){b.style.width=(planNum?Math.min(100,r*100):0)+"%";}
+    }
+    fill("g12Run",fmt(runDoneKm),fmt(RUN_PLAN_KM)+"km",runDoneKm,RUN_PLAN_KM);
+    fill("g12W",wDone,wPlan+"회",wDone,wPlan);
+    var days=document.getElementById("g12RunDays");
+    if(days){days.textContent=runDaysDone+"회";}
+    var bv=document.getElementById("g12BVal");
+    if(bv){bv.innerHTML='<span class="plan">계획 0회(동절기 중단) · 실시</span> '+bDone+'회 <span class="plan">('+fmt(bKm)+"km)</span>";}
+  })();
   var bikeFoot=document.getElementById("m12KpiBikeFoot");
   if(bikeFoot){bikeFoot.textContent=bDone?("계획 없음(동절기 중단) · 실시 "+bDone+"회 "+fmt(bKm)+"km"):"12월은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체";}
 
@@ -2237,8 +2352,8 @@
   document.getElementById("m12KpiTimeBikeFoot").textContent=durCnt("b")?durCnt("b")+"회 · 계획 없음(동절기 중단)":"동절기 중단 · 12월 계획 없음";
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
-  var ACT_12={1:{s:20266,f:10,dn:12,note:"19:30 동기화까지"}}; /* 12/1 걸음 · 오른 층 · 내려간 층 (가민 보고서) */
-  var ACT_LAST_12=1; /* 마지막으로 값이 있는 날 (없으면 0) */
+  var ACT_12={1:{s:20296,f:10,dn:12,note:"최종"},2:{s:8524,f:3,dn:3,note:"09:30 동기화까지"}}; /* 12/1·12/2 걸음 · 오른 층 · 내려간 층 (가민 보고서) */
+  var ACT_LAST_12=2; /* 마지막으로 값이 있는 날 (없으면 0) */
   function actKpis(){
     if(!ACT_LAST_12){return;}
     var mS=0,mF=0,mDays=0,wS=0,wF=0,wDays=0;
