@@ -2369,7 +2369,7 @@
   document.getElementById("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
   /* 상단 운동 시간 바(#durbar)가 DUR12에서 자동 계산하도록 넘긴다 (2026-12-01) */
   window.DUR12_TOT={run:tRun, w:tW, b:tB};
-  document.getElementById("m12KpiTimeTotalFoot").textContent=tDays?("12월 "+tDays+"일 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):"12월 1일부터 가민 동기화로 채워짐";
+  document.getElementById("m12KpiTimeTotalFoot").textContent=tDays?("12월 "+tDays+"일분 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):"12월 1일부터 가민 동기화로 채워짐";
   document.getElementById("m12KpiTimeRun").textContent=fmtDur(tRun);
   document.getElementById("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 18회 약 14시간 08분";
   document.getElementById("m12KpiTimeW").textContent=fmtDur(tW);
