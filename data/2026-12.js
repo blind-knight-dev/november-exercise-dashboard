@@ -145,7 +145,7 @@ window.DASH_DATA["2026-12"] = (function(){
     {d:"12/6",km:10.03,time:"1:03:11",hr:157,note:"LSD"},
     {d:"12/8",km:10.02,time:"59:12",hr:159,note:"LSD · 가민 개인 기록"}
   ];
-  var TARGET_WEIGHT=null;
+  var TARGET_WEIGHT=75; /* 2026-12-11 호성 님 지정 */
   var START_WEIGHT={d:"10/27",kg:90.5}; /* 가민 첫 체중 기록 — 목표 카드의 출발점 */
 
   /* 글 칸 — 화면의 같은 이름 칸에 그대로 들어간다 (HTML 가능). 날짜가 바뀌면 m12Today부터 고친다 */
