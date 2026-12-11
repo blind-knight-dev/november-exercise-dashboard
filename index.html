@@ -505,6 +505,15 @@
     .slot-row{grid-template-columns:52px minmax(0,1fr)}
     .slot-row .slot-label{word-break:keep-all}
   }
+
+  /* 날짜별 상세: 세부 기록 접기 (2026-12-11) */
+  .detail details.more{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .detail details.more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green);list-style:none}
+  .detail details.more>summary::-webkit-details-marker{display:none}
+  .detail details.more>summary::before{content:"▸ "}
+  .detail details.more[open]>summary::before{content:"▾ "}
+  .detail details.more dl{margin-top:8px}
+  .day-card .ok-mark{color:var(--green);font-weight:800}
 </style>
 </head>
 <body>
@@ -1932,6 +1941,14 @@
   }
 
   function renderCards(){
+    /* 날짜별 카드: 한 줄 요약만 (빈 칸·걸음 수는 화면에서 뺌, 세부는 아래 상세의 '세부 기록 보기') */
+    function sumRow(label,s){
+      if(!s||s.kind==="none"){return "";}
+      var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
+      var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
+      if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+escapeHtml(s.makeup)+'</span>';}
+      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span><span class="'+cls+'">'+escapeHtml(s.label)+'</span>'+st+'</span></div>';
+    }
     var wrap=document.getElementById("cardView");
     wrap.innerHTML="";
     DAYS.forEach(function(day){
@@ -1941,11 +1958,8 @@
       b.dataset.date=day.d;
       var head='11/'+day.d+' ('+dowFor(day.d)+')'+(day.d===TODAY?' <span class="badge today">마감</span>':"")+(day.key?' <span class="badge key">★ 10km</span>':"")+(day.exceeded?' <span class="badge exceeded">초과 달성</span>':"")+' <span class="badge '+(day.status==="done"?"done":day.status==="partial"?"partial":day.status==="missed"?"none":"")+'">'+statusText(day)+'</span>';
       b.innerHTML='<div class="head">'+head+'</div>'+
-        '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">저녁</span><span>'+cellHtml(day.evening)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+durCell(day.d)+'</span></div>';
+        sumRow('아침',day.morning)+sumRow('점심',day.lunch)+sumRow('저녁',day.evening)+
+        (durDay(day.d)?'<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+durCell(day.d)+'</span></div>':'');
       b.addEventListener("click",function(){selectDay(day.d,true);});
       wrap.appendChild(b);
     });
@@ -1973,18 +1987,32 @@
   }
 
   function renderDetail(){
+    /* 상세: 요약(종류·거리·시간·달성)만 펼치고, 페이스·심박 등 세부와 구성·목표 설명은 '세부 기록 보기'에 접는다. 활동량(걸음 수)은 화면에서 뺀다 */
     var day=DAYS[state.selected-1];
     var box=document.getElementById("dayDetail");
-    function row(label,s){
-      var extra="";
-      if(s.timeDetail){extra+=' <span class="muted">· '+escapeHtml(s.timeDetail)+'</span>';}
-      if(s.detail&&s.kind!=="weight"){extra+=' <span class="muted">· '+escapeHtml(s.detail)+'</span>';}
+    var E=escapeHtml;
+    function sumLine(label,s){
+      if(!s||s.kind==="none"){return "";}
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
-      return '<div class="row"><dt>'+label+'</dt><dd>'+escapeHtml(s.label)+extra+st+'</dd></div>';
+      if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
+      if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
+      return '<div class="row"><dt>'+label+'</dt><dd>'+E(s.label)+st+'</dd></div>';
+    }
+    function moreLine(label,s,skipWeightDetail){
+      if(!s||s.kind==="none"){return "";}
+      var parts=[];
+      if(s.timeDetail){parts.push(s.timeDetail);}
+      if(s.detail&&!(skipWeightDetail&&s.kind==="weight")){parts.push(s.detail);}
+      if(!parts.length){return "";}
+      return '<div class="row"><dt>'+label+'</dt><dd class="muted">'+E(parts.join(" · "))+'</dd></div>';
+    }
+    function moreBox(lines,extra){
+      if(!lines&&!extra){return "";}
+      return '<details class="more"><summary>세부 기록 보기</summary>'+(lines?'<dl>'+lines+'</dl>':'')+extra+'</details>';
     }
     function timeRow(d){
       var s=durDay(d);
-      if(!s){return '<div class="row"><dt>운동 시간</dt><dd class="muted">가민 활동 기록 없음</dd></div>';}
+      if(!s){return "";}
       var parts=[];
       if(durRun[d]){parts.push("러닝 "+fmtDur(durRun[d]));}
       if(durW[d]){parts.push("웨이트 "+fmtDur(durW[d]));}
@@ -2003,7 +2031,9 @@
     if(day.key){
       extra+='<div class="extra"><b>목표 지점</b>'+(day.d===8?"10km 2회차 완료 — 1:09:57, 1회차보다 8분 12초 단축. 발목 통증 없음.":day.d===15?"LSD 10km 신기록(PR) — 1:06:03. 이전 최고보다 3분 54초 단축, 평균 심박 21bpm 하락.":day.d===22?"10km 3회차 완료 — 16.39km, 2:03:57. 계획 10km를 6.39km 넘겨 최장 러닝 신기록. 완주 후 우측 무릎 다시 안 좋아짐 — 11/23 경과 보고 후 11월 29일 판단일 페이스 정함.":day.d===29?"판단일 변경 — 10km 목표는 무릎·음주 회복 고려해 8km LSD로 변경, 실제 9.01km 완주 (56:30, 평균 6′16″/km).":"판단일. 10km 3회 통과 시 7′30″ 전후, 아니면 7′45″ 반복 또는 8km.")+'</div>';
     }
-    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 마감':"")+'</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
+    var sum=sumLine("아침",day.morning)+sumLine("점심",day.lunch)+sumLine("저녁",day.evening)+timeRow(day.d);
+    var more=moreLine("아침",day.morning,true)+moreLine("점심",day.lunch,true)+moreLine("저녁",day.evening,true);
+    box.innerHTML='<h3>11월 '+day.d+'일 ('+dowFor(day.d)+')'+(day.d===TODAY?' · 마감':"")+'</h3>'+(sum?'<dl>'+sum+'</dl>':'<p class="muted small" style="margin-top:8px">운동 기록 없음</p>')+moreBox(more,extra);
   }
 
   function renderWeekly(){
@@ -2342,6 +2372,14 @@
   }
 
   function renderCards(){
+    /* 날짜별 카드: 한 줄 요약만 (빈 칸·걸음 수는 화면에서 뺌, 세부는 아래 상세의 '세부 기록 보기') */
+    function sumRow(label,s){
+      if(!s||s.kind==="none"){return "";}
+      var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
+      var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
+      if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
+      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span><span class="'+cls+'">'+esc(s.label)+'</span>'+st+'</span></div>';
+    }
     var wrap=document.getElementById("oCardView");
     wrap.innerHTML="";
     DAYS.forEach(function(day){
@@ -2351,10 +2389,8 @@
       b.dataset.date=day.d;
       var head='10/'+day.d+' ('+dowFor(day.d)+')'+(day.key?' <span class="badge key">★ 10km</span>':"")+' <span class="badge '+statusCls(day)+'">'+statusText(day)+'</span>';
       b.innerHTML='<div class="head">'+head+'</div>'+
-        '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">자전거</span><span>'+cellHtml(day.evening)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>';
+        sumRow('아침',day.morning)+sumRow('점심',day.lunch)+sumRow('자전거',day.evening)+
+        '';
       b.addEventListener("click",function(){selectDay(day.d,true);});
       wrap.appendChild(b);
     });
@@ -2393,18 +2429,32 @@
     var day=DAYS[state.selected-1];
     var box=document.getElementById("oDayDetail");
     if(!box){return;}
-    function row(label,s){
-      var extra="";
-      if(s.timeDetail){extra+=' <span class="muted">· '+esc(s.timeDetail)+'</span>';}
-      if(s.detail){extra+=' <span class="muted">· '+esc(s.detail)+'</span>';}
-      var tag=s.garmin?' <span class="ext-tag">가민 실측</span>':"";
-      var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':(s.done?' <span class="badge done" style="margin-left:0">실시</span>':"");
-      return '<div class="row"><dt>'+label+'</dt><dd>'+esc(s.label)+extra+tag+st+'</dd></div>';
+    var E=esc;
+    function sumLine(label,s){
+      if(!s||s.kind==="none"){return "";}
+      var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
+      if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
+      if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
+      return '<div class="row"><dt>'+label+'</dt><dd>'+E(s.label)+st+'</dd></div>';
     }
-    box.innerHTML='<h3>10월 '+day.d+'일 ('+dowFor(day.d)+')'+' <span class="badge '+statusCls(day)+'" style="margin-left:0">'+statusText(day)+'</span></h3><dl>'+
-      row("아침",day.morning)+row("점심",day.lunch)+row("자전거",day.evening)+actRow(day.d)+'</dl>'+
-      (GNOTE[day.d]||"")+
+    function moreLine(label,s,skipWeightDetail){
+      if(!s||s.kind==="none"){return "";}
+      var parts=[];
+      if(s.timeDetail){parts.push(s.timeDetail);}
+      if(s.detail&&!(skipWeightDetail&&s.kind==="weight")){parts.push(s.detail);}
+      if(!parts.length){return "";}
+      return '<div class="row"><dt>'+label+'</dt><dd class="muted">'+E(parts.join(" · "))+'</dd></div>';
+    }
+    function moreBox(lines,extra){
+      if(!lines&&!extra){return "";}
+      return '<details class="more"><summary>세부 기록 보기</summary>'+(lines?'<dl>'+lines+'</dl>':'')+extra+'</details>';
+    }
+    var extra=(GNOTE[day.d]||"")+
       (day.key?'<div class="extra"><b>10월 최장</b>10km 완주 — 1시간 18분 09초, 평균 7′48″/km, 심박 144. 이후 10/28 러닝은 5.07km 7′19″/km로 짧게 조정.</div>':"");
+    var sum=sumLine("아침",day.morning)+sumLine("점심",day.lunch)+sumLine("자전거",day.evening);
+    var more=moreLine("아침",day.morning)+moreLine("점심",day.lunch)+moreLine("자전거",day.evening);
+    box.innerHTML='<h3>10월 '+day.d+'일 ('+dowFor(day.d)+')'+' <span class="badge '+statusCls(day)+'" style="margin-left:0">'+statusText(day)+'</span></h3>'+
+      (sum?'<dl>'+sum+'</dl>':'<p class="muted small" style="margin-top:8px">운동 기록 없음</p>')+moreBox(more,extra);
   }
 
   function renderWeekly(){
@@ -3039,6 +3089,14 @@
   }
 
   function renderCards(){
+    /* 날짜별 카드: 한 줄 요약만 (빈 칸·걸음 수는 화면에서 뺌, 세부는 아래 상세의 '세부 기록 보기') */
+    function sumRow(label,s){
+      if(!s||s.kind==="none"){return "";}
+      var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
+      var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
+      if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
+      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span><span class="'+cls+'">'+esc(s.label)+'</span>'+st+'</span></div>';
+    }
     var wrap=document.getElementById("m12CardView");
     wrap.innerHTML="";
     DAYS_12.forEach(function(day){
@@ -3048,11 +3106,8 @@
       b.dataset.date=day.d;
       var head='12/'+day.d+' ('+dowFor(day.d)+')'+(day.key?' <span class="badge key">★ LSD</span>':"")+' <span class="badge '+statusCls(day)+'">'+statusText(day)+'</span>';
       b.innerHTML='<div class="head">'+head+'</div>'+
-        '<div class="slot-row"><span class="slot-label">아침</span><span>'+cellHtml(day.morning)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">점심</span><span>'+cellHtml(day.lunch)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">저녁</span><span>'+cellHtml(day.evening)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">활동량</span><span class="act-line">'+actHtml(day.d)+'</span></div>'+
-        '<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+(durSum(day.d)?durCell(day.d):'<span class="muted">–</span>')+'</span></div>';
+        sumRow('아침',day.morning)+sumRow('점심',day.lunch)+sumRow('저녁',day.evening)+
+        (durSum(day.d)?'<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+durCell(day.d)+'</span></div>':'');
       b.addEventListener("click",function(){selectDay(day.d,true);});
       wrap.appendChild(b);
     });
@@ -3090,14 +3145,25 @@
     var day=DAYS_12[state.selected-1];
     var box=document.getElementById("m12DayDetail");
     if(!box||!day){return;}
-    function row(label,s){
-      if(!s){s=none();}
-      var extra="";
-      if(s.timeDetail){extra+=' <span class="muted">· '+esc(s.timeDetail)+'</span>';}
-      if(s.detail&&s.kind!=="weight"){extra+=' <span class="muted">· '+esc(s.detail)+'</span>';}
+    var E=esc;
+    function sumLine(label,s){
+      if(!s||s.kind==="none"){return "";}
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
-      if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
-      return '<div class="row"><dt>'+label+'</dt><dd>'+esc(s.label)+extra+st+'</dd></div>';
+      if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
+      if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
+      return '<div class="row"><dt>'+label+'</dt><dd>'+E(s.label)+st+'</dd></div>';
+    }
+    function moreLine(label,s,skipWeightDetail){
+      if(!s||s.kind==="none"){return "";}
+      var parts=[];
+      if(s.timeDetail){parts.push(s.timeDetail);}
+      if(s.detail&&!(skipWeightDetail&&s.kind==="weight")){parts.push(s.detail);}
+      if(!parts.length){return "";}
+      return '<div class="row"><dt>'+label+'</dt><dd class="muted">'+E(parts.join(" · "))+'</dd></div>';
+    }
+    function moreBox(lines,extra){
+      if(!lines&&!extra){return "";}
+      return '<details class="more"><summary>세부 기록 보기</summary>'+(lines?'<dl>'+lines+'</dl>':'')+extra+'</details>';
     }
     function timeRow(d){
       var s=durSum(d);
@@ -3120,7 +3186,9 @@
     if(day.note){
       extra+='<div class="extra"><b>참고</b>'+esc(day.note)+'</div>';
     }
-    box.innerHTML='<h3>12월 '+day.d+'일 ('+dowFor(day.d)+')</h3><dl>'+row("아침",day.morning)+row("점심",day.lunch)+row("저녁",day.evening)+actRow(day.d)+timeRow(day.d)+'</dl>'+extra;
+    var sum=sumLine("아침",day.morning)+sumLine("점심",day.lunch)+sumLine("저녁",day.evening)+timeRow(day.d);
+    var more=moreLine("아침",day.morning,true)+moreLine("점심",day.lunch,true)+moreLine("저녁",day.evening,true);
+    box.innerHTML='<h3>12월 '+day.d+'일 ('+dowFor(day.d)+')</h3>'+(sum?'<dl>'+sum+'</dl>':'<p class="muted small" style="margin-top:8px">운동 계획 없음</p>')+moreBox(more,extra);
   }
 
   function renderWeekly(){
