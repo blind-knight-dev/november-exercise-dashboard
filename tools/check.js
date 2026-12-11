@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/* 대시보드 점검 — 설치할 것 없이 `node tools/check.js` 로 실행한다.
+   1) index.html 안의 스크립트에 문법 오류가 없는지
+   2) data/*.js 파일이 읽히고, 필요한 값이 제대로 들어 있는지
+   3) 화면의 글 칸(data-text)마다 TEXT에 같은 이름의 값이 있는지
+   문제가 있으면 무엇이 틀렸는지 적고 실패(종료 코드 1)로 끝난다. */
+"use strict";
+var fs = require("fs"), path = require("path"), vm = require("vm");
+var root = path.resolve(__dirname, "..");
+var problems = [], notes = [];
+function bad(msg) { problems.push(msg); }
+
+/* 1) index.html 인라인 스크립트 문법 */
+var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+var re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi, m, n = 0, srcs = [];
+while ((m = re.exec(html))) {
+  var attrs = m[1] || "";
+  var src = /\bsrc\s*=\s*"([^"]+)"/i.exec(attrs);
+  if (src) { srcs.push(src[1]); continue; }
+  if (/type\s*=\s*"(?!text\/javascript|module)/i.test(attrs)) { continue; }
+  n++;
+  try { new vm.Script(m[2], { filename: "index.html 스크립트 " + n }); }
+  catch (e) { bad("index.html " + n + "번째 스크립트 문법 오류: " + e.message); }
+}
+notes.push("index.html 스크립트 " + n + "개 문법 확인");
+
+/* 2) 데이터 파일 */
+var dataDir = path.join(root, "data");
+var files = fs.existsSync(dataDir) ? fs.readdirSync(dataDir).filter(function (f) { return /^\d{4}-\d{2}\.js$/.test(f); }).sort() : [];
+if (!files.length) { bad("data 폴더에 YYYY-MM.js 데이터 파일이 없다"); }
+srcs.filter(function (s) { return /^data\//.test(s); }).forEach(function (s) {
+  if (!fs.existsSync(path.join(root, s))) { bad("index.html이 불러오는 " + s + " 파일이 없다"); }
+});
+var allText = {};
+files.forEach(function (f) {
+  var key = f.replace(/\.js$/, ""), y = +key.slice(0, 4), mo = +key.slice(5, 7);
+  var daysInMonth = new Date(y, mo, 0).getDate();
+  var sandbox = { window: {}, console: console };
+  try { vm.runInNewContext(fs.readFileSync(path.join(dataDir, f), "utf8"), sandbox, { filename: "data/" + f }); }
+  catch (e) { bad("data/" + f + " 읽기 오류: " + e.message + " — 쉼표·따옴표·괄호를 먼저 확인"); return; }
+  var D = sandbox.window.DASH_DATA && sandbox.window.DASH_DATA[key];
+  if (!D) { bad("data/" + f + " 에 window.DASH_DATA[\"" + key + "\"]가 없다"); return; }
+  var daysKey = Object.keys(D).filter(function (k) { return /^DAYS_\d+$/.test(k); })[0];
+  var DAYS = daysKey && D[daysKey];
+  if (!Array.isArray(DAYS)) { bad(f + ": DAYS_ 배열이 없다"); return; }
+  if (DAYS.length !== daysInMonth) { bad(f + ": " + daysKey + "는 " + daysInMonth + "일이어야 하는데 " + DAYS.length + "일이다"); }
+  DAYS.forEach(function (day, i) {
+    if (!day || day.d !== i + 1) { bad(f + ": " + daysKey + "[" + i + "]의 d가 " + (i + 1) + "이 아니다"); return; }
+    ["morning", "lunch", "evening"].forEach(function (k) {
+      var s = day[k];
+      if (s === undefined) { bad(f + ": " + mo + "/" + day.d + " " + k + " 칸이 비어 있다(none()이라도 넣기)"); return; }
+      if (!s) { return; }
+      if (s.done && s.missed) { bad(f + ": " + mo + "/" + day.d + " " + k + " 에 done과 missed가 함께 있다"); }
+      if (s.kind === "run" && s.done && !(typeof s.km === "number" && s.km > 0)) { bad(f + ": " + mo + "/" + day.d + " 실시한 러닝에 km 숫자가 없다"); }
+      if (s.hr != null && !(typeof s.hr === "number" && s.hr > 60 && s.hr < 220)) { bad(f + ": " + mo + "/" + day.d + " hr 값이 이상하다: " + s.hr); }
+    });
+  });
+  if (!(typeof D.DATA_DAY === "number" && D.DATA_DAY >= 0 && D.DATA_DAY <= daysInMonth)) { bad(f + ": DATA_DAY는 0~" + daysInMonth + " 숫자여야 한다 (지금 " + D.DATA_DAY + ")"); }
+  if (typeof D.RUN_PLAN_KM !== "number") { bad(f + ": RUN_PLAN_KM 숫자가 없다"); }
+  if (!D.TEXT || typeof D.TEXT !== "object") { bad(f + ": TEXT 묶음이 없다"); }
+  else {
+    Object.keys(D.TEXT).forEach(function (k) {
+      if (typeof D.TEXT[k] !== "string") { bad(f + ": TEXT." + k + " 는 글(문자열)이어야 한다"); }
+      allText[k] = true;
+    });
+  }
+  if (D.DUR12 || D.DUR) {
+    var DUR = D.DUR12 || D.DUR;
+    Object.keys(DUR).forEach(function (k) { if (+k < 1 || +k > daysInMonth) { bad(f + ": 운동 시간 표에 없는 날짜 " + k); } });
+  }
+  if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
+  if (Array.isArray(D.TEN_K)) { D.TEN_K.forEach(function (r) { if (!/^(\d+:)?\d{1,2}:\d{2}$/.test(r.time)) { bad(f + ": TEN_K " + r.d + " 시간 형식은 59:12 또는 1:03:11"); } }); }
+  if (D.TARGET_WEIGHT != null && typeof D.TARGET_WEIGHT !== "number") { bad(f + ": TARGET_WEIGHT는 숫자 또는 null"); }
+  notes.push("data/" + f + " 확인 (" + DAYS.length + "일 · 기록 기준 " + mo + "/" + D.DATA_DAY + ")");
+});
+
+/* 3) 글 칸 이름 */
+var tre = /data-text="([^"]+)"/g, t;
+while ((t = tre.exec(html))) { if (!allText[t[1]]) { bad("index.html의 글 칸 \"" + t[1] + "\"에 들어갈 TEXT." + t[1] + " 값이 데이터 파일에 없다"); } }
+
+notes.forEach(function (s) { console.log("· " + s); });
+if (problems.length) {
+  console.error("\n문제 " + problems.length + "건:");
+  problems.forEach(function (p) { console.error("  ✗ " + p); });
+  process.exit(1);
+}
+console.log("\n✓ 점검 통과");
