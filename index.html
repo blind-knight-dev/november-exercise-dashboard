@@ -3258,6 +3258,12 @@
       h.addEventListener("click",tog);
       h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();} });
     });
+    Array.prototype.forEach.call(document.querySelectorAll(".month-panel > footer"),function(f){
+      if(f.querySelector("details.foot-more")||!(f.textContent||"").trim()){return;}
+      var d=document.createElement("details"); d.className="chg foot-more";
+      var sm=document.createElement("summary"); sm.textContent="기록 메모 보기"; d.appendChild(sm);
+      while(f.firstChild){d.appendChild(f.firstChild);} f.appendChild(d);
+    });
     var wrap=document.body;
     stripIds(wrap); clampAll(wrap);
     var pending=false;
