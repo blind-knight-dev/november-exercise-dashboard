@@ -44,7 +44,7 @@
   .small{font-size:13px}
 
   /* KPI */
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
   .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow)}
   .kpi .label{font-size:13px;color:var(--muted);font-weight:600}
   .kpi .num{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
@@ -90,7 +90,7 @@
   .missed b{font-weight:750}
 
   /* Milestones */
-  .miles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .miles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .mile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .mile .d{font-size:13px;color:var(--amber);font-weight:800}
   .mile .t{font-weight:800;margin-top:2px}
@@ -102,7 +102,7 @@
   .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
   .chart-wrap{overflow:hidden}
   svg.chart{width:100%;height:auto;display:block}
-  .weeks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .weeks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
   .week{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .week .wl{font-size:12.5px;color:var(--muted);font-weight:700}
   .week .wv{font-weight:800;font-size:16px;margin-top:2px}
@@ -151,12 +151,12 @@
   .day-card.selected{outline:2px solid var(--green);outline-offset:-1px}
   .day-card.today-card{background:var(--today)}
   .day-card .head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800}
-  .slot-row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+  .slot-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
   .slot-row:first-of-type{border-top:none}
   .slot-row .slot-label{color:var(--muted);font-size:13px;font-weight:700;padding-top:1px}
 
   /* Calendar */
-  .cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   .cal-head{margin-bottom:6px}
   .cal-head div{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:4px 0}
   .cal-cell{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:96px;padding:8px 9px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
@@ -175,21 +175,21 @@
   .detail{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface2);padding:18px 20px;margin-top:14px}
   .detail h3{font-size:17px}
   .detail dl{margin:12px 0 0;display:grid;gap:10px}
-  .detail .row{display:grid;grid-template-columns:52px 1fr;gap:10px;font-size:14.5px}
+  .detail .row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;font-size:14.5px}
   .detail dt{color:var(--muted);font-weight:700;font-size:13.5px}
   .detail dd{margin:0}
   .detail .extra{margin-top:12px;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .detail .extra b{display:block;margin-bottom:4px}
 
   /* Reference grids */
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .ref-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
   .ref-card ul{margin:8px 0 0;padding-left:18px;display:grid;gap:7px;font-size:14px}
   .ref-card li::marker{color:var(--green)}
   .timeline{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:14px}
-  .timeline li{display:grid;grid-template-columns:52px 1fr;gap:10px}
+  .timeline li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}
   .timeline .td{font-weight:750;white-space:nowrap}
-  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
   .rule b{display:block;margin-bottom:3px}
   .rule span{color:var(--muted);font-size:13.5px}
@@ -199,13 +199,13 @@
   @media (max-width: 760px){
     .wrap{padding:20px 14px 48px}
     h1{font-size:25px}
-    .kpis{grid-template-columns:1fr 1fr}
+    .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .kpi .num{font-size:23px}
     .kpi .num .plan-part{display:block;font-size:14px;margin-top:2px}
-    .miles{grid-template-columns:1fr 1fr}
-    .weeks{grid-template-columns:repeat(2,1fr)}
-    .grid2{grid-template-columns:1fr}
-    .rules{grid-template-columns:1fr}
+    .miles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid2{grid-template-columns:minmax(0,1fr)}
+    .rules{grid-template-columns:minmax(0,1fr)}
     .schedule-wrap{display:none}
     .day-cards{display:block}
     .cal-cell{min-height:76px;padding:6px 6px}
@@ -250,7 +250,7 @@
   .week-card .wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
   .week-card h3{margin:0;font-size:16px}
   .week-card .wk-range{font-size:13px;color:var(--muted);font-weight:650}
-  .week-card .wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .week-card .wk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
   .wk-item .wk-label{font-size:12.5px;color:var(--muted);font-weight:700}
   .wk-item .wk-main{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
   .wk-item .wk-main .unit{font-size:13px;color:var(--muted);font-weight:700;margin-left:3px}
@@ -262,7 +262,7 @@
   .wk-days .wd-chip.km{color:var(--green-ink);border-color:var(--green-soft)}
   .wk-days .wd-chip.lsd{background:var(--amber-soft);color:var(--amber);border-color:currentColor}
 
-  .trend-row{display:grid;grid-template-columns:74px 1fr 108px;gap:12px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+  .trend-row{display:grid;grid-template-columns:74px minmax(0,1fr) 108px;gap:12px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
   .trend-row:first-of-type{border-top:none;padding-top:0}
   .trend-row .t-name{font-weight:750;font-size:13.5px}
   .trend-row .t-name small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
@@ -282,7 +282,7 @@
   .assist-box .a-val{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--green-ink);margin-top:2px;font-variant-numeric:tabular-nums}
   .assist-box .a-foot{font-size:12px;color:var(--muted);margin-top:4px}
 
-  .gear-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .gear-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .gear{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow)}
   .gear .g-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
   .gear .g-name{font-weight:800;font-size:14px;letter-spacing:-.01em}
@@ -305,9 +305,9 @@
   .cmp .unit{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:1px}
   @media (max-width:760px){
     .week-card{padding:16px}
-    .week-card .wk-grid{grid-template-columns:1fr;gap:12px}
-    .gear-grid{grid-template-columns:1fr 1fr}
-    .trend-row{grid-template-columns:58px 1fr 96px;gap:8px}
+    .week-card .wk-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+    .gear-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .trend-row{grid-template-columns:58px minmax(0,1fr) 96px;gap:8px}
     .trend-row .t-now{font-size:16px}
     .cmp th,.cmp td{padding:8px 7px;font-size:12.5px}
   }
@@ -334,7 +334,7 @@
   .achieve .plan-head{margin-top:14px;font-weight:750;font-size:14px;opacity:.9}
   .z2-sum{font-size:15px;font-weight:750;margin-bottom:10px}
   .z2-sum .bad{color:var(--red)}
-  .z2-row{display:grid;grid-template-columns:88px 1fr 64px;gap:10px;align-items:center;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+  .z2-row{display:grid;grid-template-columns:88px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
   .z2-row:first-of-type{border-top:0}
   .z2-row .z2-name{font-weight:700;white-space:nowrap}
   .z2-row .z2-name small{display:block;font-weight:500;color:var(--muted);font-size:12px}
@@ -344,7 +344,7 @@
   .z2-dot.over{background:var(--red)}
   .z2-hr{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
   .z2-hr.over{color:var(--red)}
-  .goal-row{display:grid;grid-template-columns:52px 1fr 70px;gap:10px;align-items:center;font-size:13.5px;padding:4px 0}
+  .goal-row{display:grid;grid-template-columns:52px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13.5px;padding:4px 0}
   .goal-row .gb{height:10px;border-radius:99px;background:var(--green)}
   .goal-row .gt{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
   .goal-big{font-size:24px;font-weight:800;letter-spacing:-.02em}
@@ -412,13 +412,96 @@
     .toolbar .group::-webkit-scrollbar{display:none}
     .chip{flex:0 0 auto;padding:5px 11px;font-size:12.5px}
     .day-card{padding:10px 12px;margin-bottom:8px}
-    .slot-row{grid-template-columns:38px 1fr;gap:8px;padding:5px 0;font-size:13.5px}
-    .miles{grid-template-columns:1fr 1fr}
-    .weeks{grid-template-columns:repeat(3,1fr)}
+    .slot-row{grid-template-columns:38px minmax(0,1fr);gap:8px;padding:5px 0;font-size:13.5px}
+    .miles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .weeks{grid-template-columns:repeat(3,minmax(0,1fr))}
     .week{padding:8px 9px}
     .week .wv{font-size:14.5px}
     .cmp{overflow-x:auto}
-    .detail .row{grid-template-columns:44px 1fr;font-size:13.5px}
+    .detail .row{grid-template-columns:44px minmax(0,1fr);font-size:13.5px}
+  }
+
+  /* ── 폭 보정 (2026-12-11): 폰에서 오른쪽 빈칸이 생기지 않게 ── */
+  html,body{overflow-x:clip}
+  .wrap,.month-panel,section,header,.kpis>*,.weeks>*,.miles>*,.gauges>*,.grid2>*,.rules>*,.gear-grid>*,.toolbar>*,.cmp,.card,.day-card,.detail,.ref-card,.week-card{min-width:0}
+  .week,.mile,.kpi,.day-card{overflow-wrap:anywhere}
+  svg,img,canvas,video{max-width:100%}
+
+  /* ── Clean 디자인 (2026-12-11): 색·간격·카드·글꼴만 바꾸고 구조·ID·데이터는 그대로 ── */
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --surface2:#f2f5f1; --ink:#0f1712; --muted:#68756c;
+    --line:#e4e9e2; --green:#0d7a4a; --green-soft:#e5f3eb; --green-ink:#0a663d;
+    --today:#e9f6ef; --radius:18px;
+    --shadow:0 1px 1px rgba(16,32,22,.04),0 10px 26px -14px rgba(16,40,24,.22);
+    --grad:linear-gradient(135deg,#0a4a2e 0%,#0e7246 52%,#1aa262 100%);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f0c; --surface:#111914; --surface2:#16201a; --ink:#edf4ef; --muted:#93a698;
+      --line:#202b24; --green:#44c488; --green-soft:#133524; --green-ink:#82dcac; --today:#15271d;
+      --shadow:0 1px 1px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.7);
+      --grad:linear-gradient(135deg,#0b3a25 0%,#125a39 52%,#1a7c4d 100%);
+    }
+  }
+  body{background:radial-gradient(900px 420px at 0% -8%,rgba(26,162,98,.13),transparent 62%) no-repeat,var(--bg);letter-spacing:-.006em}
+  .wrap{max-width:1080px}
+  h1{font-weight:850;letter-spacing:-.035em}
+  h2{letter-spacing:-.025em}
+  .sub{line-height:1.6}
+  .section-head{align-items:center}
+
+  /* 월 탭: 하얀 받침 위 그라데이션 알약 */
+  .month-tabs{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow);padding:5px}
+  .month-tab{transition:background .15s,color .15s}
+  .month-tab[aria-pressed="true"]{background:var(--grad);color:#fff;box-shadow:0 6px 14px -6px rgba(14,114,70,.7)}
+  @media (prefers-color-scheme: dark){.month-tab[aria-pressed="true"]{color:#fff}}
+
+  /* 상단 운동 시간 바 · 달성 박스: 깊은 초록 그라데이션 */
+  .durbar,.achieve{background:var(--grad);border-radius:var(--radius);box-shadow:0 14px 30px -16px rgba(10,74,46,.75)}
+  @media (prefers-color-scheme: dark){.durbar,.achieve{background:var(--grad)}}
+  .durbar .db-ref{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+
+  /* 카드: 둥글고 가벼운 테두리, 부드러운 그림자 */
+  .card,.ref-card,.gauges,.week-card,.detail,.cmp,.gear,.day-card,.kpi{border-color:var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .mile,.week{border-radius:14px;background:var(--surface);border-color:var(--line)}
+
+  /* KPI: 큰 숫자, 왼쪽 초록 선 */
+  .kpi{position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--grad)}
+  .kpi .label{font-size:12.5px;font-weight:650;letter-spacing:0}
+  .kpi .num{font-size:29px;font-weight:850;letter-spacing:-.04em;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+  .kpi .foot{margin-top:4px}
+
+  /* 막대: 테두리 없이 얇고 둥글게 */
+  .bar,.gauge .g-bar{border:0;background:var(--surface2);height:8px}
+  .bar i,.gauge .g-bar i{background:var(--grad)}
+  .gauge .g-name{font-size:14.5px}
+
+  /* 필터 칩: 선택하면 진한 알약 */
+  .chip{border-radius:99px;font-weight:700;border-color:var(--line);background:var(--surface)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:var(--surface)}}
+
+  /* 비교표 */
+  .cmp th,.cmp td{border-bottom-color:var(--line)}
+  .cmp td.now{background:var(--green-soft)}
+
+  /* 접힌 참고 섹션: 한 줄 카드처럼 */
+  section.fold.folded{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+  section.fold.folded h2{color:var(--ink);font-weight:750}
+  section.fold.folded .section-head{margin:0}
+  section.fold h2[role="button"]::before{color:var(--green)}
+
+  footer{border-top:1px solid var(--line);padding-top:14px}
+
+  @media (max-width:760px){
+    .wrap{padding:12px 12px 32px}
+    h1{font-size:22px}
+    .kpi{padding:12px 13px 12px 15px}
+    .kpi .num{font-size:23px}
+    .kpi::before{top:12px;bottom:12px}
+    .durbar,.achieve{border-radius:16px}
+    section.fold.folded{padding:11px 13px}
   }
 </style>
 </head>
