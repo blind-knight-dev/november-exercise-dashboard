@@ -3357,11 +3357,5 @@
   }catch(err){ if(window.console){console.warn("압축 보기 오류",err);} }
 })();
 </script>
-<script>/* 임시 폭 점검(#w390) — 확인 후 제거 */
-(function(){var m=/^#w(\d{3})/.exec(location.hash);if(!m)return;var W=+m[1];
-document.documentElement.style.width=W+'px';
-setTimeout(function(){var out=[];document.querySelectorAll('body *').forEach(function(el){if(!el.offsetParent&&getComputedStyle(el).position!=='fixed')return;var r=el.getBoundingClientRect();if(r.width<1)return;if(r.right>W+1){var p=el.parentElement,pr=p?p.getBoundingClientRect().right:0;if(pr<=W+1){el.style.outline='3px solid red';out.push((el.tagName.toLowerCase())+(el.id?'#'+el.id:'')+(el.className&&typeof el.className=='string'?'.'+el.className.trim().split(/\s+/).join('.'):'')+' w'+Math.round(r.width)+' L'+Math.round(r.left)+' R'+Math.round(r.right)+' “'+(el.textContent||'').trim().slice(0,24)+'”');}}});
-var d=document.createElement('pre');d.id='wdbg';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:11px/1.3 monospace;max-width:'+W+'px;white-space:pre-wrap;padding:6px;margin:0';d.textContent='W='+W+' scrollW='+document.documentElement.scrollWidth+'\n'+(out.slice(0,40).join('\n')||'넘침 없음');document.body.appendChild(d);},2500);})();
-</script>
 </body>
 </html>
