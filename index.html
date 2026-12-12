@@ -332,8 +332,14 @@
   .achieve details.older{margin-top:10px}
   .achieve details.older summary{cursor:pointer;font-weight:700;font-size:14px;opacity:.9}
   .achieve .plan-head{margin-top:14px;font-weight:750;font-size:14px;opacity:.9}
+  .sl-stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px;align-items:baseline}
+  .sl-stat:first-child{border-top:0;padding-top:0}
+  .sl-stat b{font-size:18px;font-variant-numeric:tabular-nums}
+  .sl-stat small{display:block;color:var(--muted);font-size:12px}
+  .sl-stat .bad{color:var(--red)}
   .z2-sum{font-size:15px;font-weight:750;margin-bottom:10px}
   .z2-sum .bad{color:var(--red)}
+  .z2-row .z2-name .bad{color:var(--red);font-weight:700}
   .z2-row{display:grid;grid-template-columns:88px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
   .z2-row:first-of-type{border-top:0}
   .z2-row .z2-name{font-weight:700;white-space:nowrap}
@@ -906,7 +912,7 @@
       <div class="foot" id="m12KpiRunFoot">–</div>
     </div>
     <div class="kpi">
-      <div class="label">러닝 횟수 · 계획</div>
+      <div class="label">러닝 횟수 · 실시 / 계획</div>
       <div class="num"><span id="m12KpiRunDays">–</span></div>
       <div class="foot" data-text="m12KpiRunDaysFoot"></div>
     </div>
@@ -1040,6 +1046,26 @@
     </div>
   </section>
 
+  <!-- 수면 · 기상 시각 — SLEEP_LOG (가민 수면 4주) (2026-12-12 추가) -->
+  <section aria-labelledby="m12SleepH">
+    <div class="section-head">
+      <h2 id="m12SleepH">수면 · 기상 시각</h2>
+      <span class="note">가민 수면 기록 · 막대 = 수면 시간, 점선 = 가민 수면 필요량</span>
+    </div>
+    <div class="grid2">
+      <div class="ref-card">
+        <h3>수면 시간 대 필요량 <span class="muted" style="font-weight:600">— 최근 28일</span></h3>
+        <div id="m12SleepChart"></div>
+        <p class="tiny-muted" id="m12SleepChartFoot"></p>
+      </div>
+      <div class="ref-card">
+        <h3>5시 기상과 취침 시각</h3>
+        <div id="m12SleepStats"></div>
+        <p class="tiny-muted">5시에 일어나려면 필요한 취침 시각 = 5:00 − 최근 28일 평균 수면 필요량. 수면 부족 누적은 최근 7일 (필요량 − 수면 시간) 합계.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- 존2 심박 점검 · 목표 추이 — DAYS_12 · TEN_K · WEIGHT_LOG에서 자동 계산 (2026-12-11 추가) -->
   <section aria-labelledby="m12Z2H">
     <div class="section-head">
@@ -1048,7 +1074,7 @@
     </div>
     <div class="grid2">
       <div class="ref-card">
-        <h3>이지 · LSD 러닝 평균 심박 <span class="muted" style="font-weight:600">— 존2 130~143bpm</span></h3>
+        <h3>이지 · LSD 러닝 평균 심박 <span class="muted" style="font-weight:600">— 존2 130~143bpm · 전날 수면</span></h3>
         <div id="m12Z2"></div>
         <p class="tiny-muted" id="m12Z2Foot"></p>
       </div>
@@ -2642,7 +2668,7 @@
   DAYS_12.forEach(function(day){
     [day.morning,day.lunch,day.evening].forEach(function(s){
       if(!s){return;}
-      if(s.kind==="run"){runDaysPlan++; runPlanSum+=(s.planKm!=null?s.planKm:(s.km||0)); if(s.done){runDaysDone++; runDoneKm+=(s.km||0);}}
+      if(s.kind==="run"){if(!(s.noPlan||s.planKm===0)){runDaysPlan++;} runPlanSum+=(s.planKm!=null?s.planKm:(s.km||0)); if(s.done){runDaysDone++; runDoneKm+=(s.km||0);}}
       if(s.kind==="weight"){if(!s.noPlan){wPlan++;} if(s.done){wDone++;}} /* noPlan = 다른 날 계획의 보충 실시 — 계획·실적 중복 집계 금지 */
       if(s.kind==="bike"){if(!s.noPlan){bPlan++;} if(s.done){bDone++; bKm+=(s.km||0);}}
     });
@@ -2660,7 +2686,7 @@
       ? "12/"+DATA_DAY+"까지 계획 "+fmt(runPlanToDate)+"km → 실적 "+fmt(runDoneKm)+"km · "+tail+" · 목표의 "+Math.round(runDoneKm/runPlanKm*100)+"%"
       : "실적 0km · 12월 1일 시작 · 매일 20시 가민 동기화로 채워짐";
   })();
-  document.getElementById("m12KpiRunDays").textContent=runDaysPlan+"회";
+  document.getElementById("m12KpiRunDays").innerHTML=runDaysDone+' <span class="unit">/ '+runDaysPlan+'회</span>'; /* 실시 / 계획 (계획 외 러닝은 실시에만) 2026-12-12 */
   document.getElementById("m12KpiWeight").textContent=wPlan+"회";
   document.getElementById("m12KpiBike").textContent=bPlan+"회";
 
@@ -2824,15 +2850,20 @@
     var dl=now.kg-prev.kg;
     box.innerHTML='<div class="w-now"><span class="w-val">'+now.kg.toFixed(1)+'kg</span>'+
       '<span class="w-delta '+(dl>0?"up":"down")+'">'+(dl>0?"▲ +":"▼ ")+Math.abs(dl).toFixed(1)+'kg</span>'+
-      '<span class="muted small">'+now.d+" · BMI 28.6 · 직전 "+prev.d+" "+prev.kg.toFixed(1)+"kg</span></div>";
+      '<span class="muted small">'+now.d+(M.HEIGHT_M?" · BMI "+(now.kg/(M.HEIGHT_M*M.HEIGHT_M)).toFixed(1):"")+" · 직전 "+prev.d+" "+prev.kg.toFixed(1)+"kg</span></div>";
+    (function(){ /* 마지막 측정 경과일 (2026-12-12) */
+      var p=now.d.split("/"), md=new Date(2026,+p[0]-1,+p[1]), dd=new Date(2026,11,DATA_DAY);
+      var gap=Math.round((dd-md)/86400000);
+      if(gap>=3){box.innerHTML+='<div class="small" style="margin-top:4px;color:var(--red);font-weight:700">마지막 측정 '+gap+'일 전 ('+now.d+') — 새 측정이 없어 추이가 멈춰 있다</div>';}
+    })();
     document.getElementById("m12WeightSpark").innerHTML=spark(WEIGHT_LOG.map(function(o){return o.kg;}));
     var first=WEIGHT_LOG[0];
-    document.getElementById("m12WeightFoot").innerHTML=first.d+" "+first.kg.toFixed(1)+"kg → "+now.d+" "+now.kg.toFixed(1)+"kg ("+(now.kg-first.kg>=0?"+":"")+ (now.kg-first.kg).toFixed(1)+"kg) · 측정 "+WEIGHT_LOG.length+"회 · 최저 11/25 "+Math.min.apply(null,WEIGHT_LOG.map(function(o){return o.kg;})).toFixed(1)+"kg";
+    document.getElementById("m12WeightFoot").innerHTML=first.d+" "+first.kg.toFixed(1)+"kg → "+now.d+" "+now.kg.toFixed(1)+"kg ("+(now.kg-first.kg>=0?"+":"")+ (now.kg-first.kg).toFixed(1)+"kg) · 측정 "+WEIGHT_LOG.length+"회 · 최저 "+(function(){var lo=WEIGHT_LOG[0]; WEIGHT_LOG.forEach(function(o){if(o.kg<lo.kg){lo=o;}}); return lo.d+" "+lo.kg.toFixed(1);})()+"kg";
     var target=now.kg-ASSIST_OFFSET;
     var rounded=Math.round(target*2)/2;
     document.getElementById("m12Assist").innerHTML='<div class="a-label">어시스트 내로우 친업 목표 (체중 − '+ASSIST_OFFSET+'kg)</div>'+
       '<div class="a-val">'+rounded.toFixed(1)+'kg</div>'+
-      '<div class="a-foot">'+now.kg.toFixed(1)+' − '+ASSIST_OFFSET+' = '+target.toFixed(2)+'kg → 0.5kg 단위 '+rounded.toFixed(1)+'kg · 87.0kg 기준 43.5kg / 86.5kg 기준 43kg · 체중이 늘면 어시스트도 같이 올려 유효 부하 '+ASSIST_OFFSET+'kg을 유지한다.</div>';
+      '<div class="a-foot">'+now.kg.toFixed(1)+' − '+ASSIST_OFFSET+' = '+target.toFixed(2)+'kg → 0.5kg 단위 '+rounded.toFixed(1)+'kg · 체중이 늘면 어시스트도 같이 올려 유효 부하 '+ASSIST_OFFSET+'kg을 유지한다.</div>';
   })();
 
   /* ---- 4. 러닝화 수명 게이지 ---- */
@@ -2890,6 +2921,54 @@
     }
   })();
 
+  /* ---- 수면 · 기상 시각 — SLEEP_LOG {d:"12/12", score, min(수면 분), need(필요량 분), bed:"00:00", wake:"06:34"} (2026-12-12) ---- */
+  (function sleepCard(){
+    var SL=M.SLEEP_LOG||[], box=document.getElementById("m12SleepChart"), st=document.getElementById("m12SleepStats");
+    if(!box||!st||!SL.length){return;}
+    function hm(min){min=Math.round(min); var s=min<0?"−":""; min=Math.abs(min); return s+Math.floor(min/60)+"h "+(min%60<10?"0":"")+(min%60)+"m";}
+    function toMin(t){var p=t.split(":").map(Number); var m=p[0]*60+p[1]; return m<12*60?m+24*60:m;} /* 취침: 자정 넘김 보정 */
+    function clock(m){m=((Math.round(m)%1440)+1440)%1440; var h=Math.floor(m/60), mm=m%60; return h+":"+(mm<10?"0":"")+mm;}
+    var W=720,H=180,ML=30,MR=6,MT=10,MB=24, pw=W-ML-MR, ph=H-MT-MB, yMax=11*60, n=SL.length, bw=pw/n;
+    function y(v){return MT+ph-(v/yMax)*ph;}
+    var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="최근 '+n+'일 수면 시간과 필요량">';
+    [3,6,9].forEach(function(h){g+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+y(h*60)+'" y2="'+y(h*60)+'" stroke="var(--line)"/><text x="'+(ML-4)+'" y="'+(y(h*60)+4)+'" font-size="10" text-anchor="end" fill="var(--muted)">'+h+'h</text>';});
+    SL.forEach(function(o,i){
+      var x=ML+i*bw, short=o.min<o.need-60, early=toMin(o.wake)-1440<=5*60+15;
+      g+='<rect x="'+(x+bw*0.15).toFixed(1)+'" y="'+y(o.min).toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+(MT+ph-y(o.min)).toFixed(1)+'" rx="2" fill="'+(short?"var(--red)":"var(--green)")+'" opacity="'+(short?0.75:0.55)+'"><title>'+o.d+' 수면 '+hm(o.min)+' · 필요 '+hm(o.need)+' · '+o.bed+'~'+o.wake+' · '+o.score+'점</title></rect>';
+      g+='<line x1="'+(x+bw*0.05).toFixed(1)+'" x2="'+(x+bw*0.95).toFixed(1)+'" y1="'+y(o.need).toFixed(1)+'" y2="'+y(o.need).toFixed(1)+'" stroke="var(--text)" stroke-dasharray="3 2" stroke-width="1.2"/>';
+      if(early){g+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y(o.min)-3).toFixed(1)+'" font-size="9" text-anchor="middle" fill="var(--muted)">5시</text>';}
+      if(i%4===0||i===n-1){g+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" fill="var(--muted)">'+o.d+'</text>';}
+    });
+    box.innerHTML=g+'</svg>';
+    var avg=function(a,k){return a.reduce(function(s,o){return s+o[k];},0)/a.length;};
+    var aMin=avg(SL,"min"), aNeed=avg(SL,"need");
+    var bedAvg=SL.reduce(function(s,o){return s+toMin(o.bed);},0)/n;
+    var early=SL.filter(function(o){return toMin(o.wake)-1440<=5*60+15;});
+    var last7=SL.slice(-7), debt=last7.reduce(function(s,o){return s+(o.need-o.min);},0);
+    var shortN=SL.filter(function(o){return o.min<o.need-60;}).length;
+    document.getElementById("m12SleepChartFoot").textContent="가민 실측 "+SL[0].d+"~"+SL[n-1].d+" · 날짜는 깨어난 날 · 빨간 막대는 필요량보다 1시간 넘게 짧은 밤("+shortN+"일) · '5시'는 5:15 이전 기상";
+    var rows=[
+      ['평균 수면 / 필요량', hm(aMin)+' / '+hm(aNeed), '하루 '+hm(aNeed-aMin)+' 모자람 · 28일 평균'],
+      ['5시 기상한 날 평균 수면', early.length?hm(avg(early,"min")):'—', early.length?(early.length+'일 · '+early.map(function(o){return o.d;}).join(", ")):'5:15 이전 기상 없음'],
+      ['평균 취침 시각', clock(bedAvg), '5시 기상에 필요한 취침 '+clock(5*60-aNeed+1440)],
+      ['최근 7일 수면 부족 누적', hm(Math.max(0,debt)), last7[0].d+'~'+last7[last7.length-1].d+' (필요량 − 수면)']
+    ];
+    st.innerHTML=rows.map(function(r,i){var bad=(i===3&&debt>180)||(i===1&&early.length&&avg(early,"min")<aNeed-60);
+      return '<div class="sl-stat"><div>'+r[0]+'<small>'+r[2]+'</small></div><b'+(bad?' class="bad"':'')+'>'+r[1]+'</b></div>';}).join("");
+  })();
+
+  /* ---- m12BodyList: 날짜별 트레이닝 상태 줄은 최근 2일만 펼치고 나머지는 접는다 (2026-12-12) ---- */
+  (function foldBody(){
+    var ul=document.querySelector('[data-text="m12BodyList"]'); if(!ul){return;}
+    var daily=Array.prototype.filter.call(ul.children,function(li){return /^\s*\d{1,2}\/\d{1,2} 트레이닝 상태/.test(li.textContent);});
+    var older=daily.slice(0,Math.max(0,daily.length-2)); if(!older.length){return;}
+    var li=document.createElement("li"); li.style.listStyle="none";
+    var det=document.createElement("details"); det.className="older";
+    var sm=document.createElement("summary"); sm.textContent="이전 날짜 트레이닝 상태 "+older.length+"건 보기"; det.appendChild(sm);
+    var inner=document.createElement("ul"); older.forEach(function(o){inner.appendChild(o);}); det.appendChild(inner);
+    li.appendChild(det); ul.insertBefore(li,daily[daily.length-2]);
+  })();
+
   /* ---- 존2 심박 점검 — 이지·LSD·회복 러닝의 평균 심박 (s.hr 또는 본문의 "평균 심박 NNN") (2026-12-11) ---- */
   (function zone2(){
     var box=document.getElementById("m12Z2"); if(!box){return;}
@@ -2908,18 +2987,24 @@
     });
     if(!rows.length){box.innerHTML='<p class="small muted">아직 심박이 기록된 이지·LSD 러닝이 없다.</p>'; return;}
     function pos(v){return Math.max(0,Math.min(100,(v-AX0)/(AX1-AX0)*100));}
-    var ok=rows.filter(function(r){return r.hr<=HI;}).length;
-    var over=rows.length-ok;
-    var html='<div class="z2-sum">'+rows.length+'회 중 '+ok+'회 존2 안'+(over?' · <span class="bad">'+over+'회 143 초과</span>':'')+'</div>';
+    /* 2026-12-12: 존2 '안'은 130~143만, 130 미만은 '하한 아래(더 느림)'로 따로 센다. 기준은 상한 143 이하 준수 */
+    var inZ=rows.filter(function(r){return r.hr>=LO&&r.hr<=HI;}).length;
+    var under=rows.filter(function(r){return r.hr<LO;}).length;
+    var over=rows.filter(function(r){return r.hr>HI;}).length;
+    var html='<div class="z2-sum">'+rows.length+'회 중 '+(inZ+under)+'회 상한 143 이하 <span class="muted" style="font-weight:600;font-size:13px">(존2 안 '+inZ+'회'+(under?' · 130 미만 '+under+'회':'')+')</span>'+(over?' · <span class="bad">'+over+'회 143 초과</span>':'')+'</div>';
+    var SL=M.SLEEP_LOG||[];
+    function prevNight(d){var k="12/"+d; for(var i=0;i<SL.length;i++){if(SL[i].d===k){return SL[i];}} return null;}
+    function hm(min){return Math.floor(min/60)+"h"+(min%60<10?"0":"")+(min%60);}
     html+=rows.map(function(r){
-      var o=r.hr>HI;
-      return '<div class="z2-row"><div class="z2-name">12/'+r.d+'<small>'+String(r.name).replace(/[<>&]/g,"")+'</small></div>'+
+      var o=r.hr>HI, u=r.hr<LO, sl=prevNight(r.d);
+      var slTxt=sl?' · 전날 수면 '+hm(sl.min)+(sl.min<sl.need-60?' <span class="bad">부족</span>':''):'';
+      return '<div class="z2-row"><div class="z2-name">12/'+r.d+'<small>'+String(r.name).replace(/[<>&]/g,"")+slTxt+'</small></div>'+
         '<div class="z2-track"><span class="z2-band" style="left:'+pos(LO)+'%;width:'+(pos(HI)-pos(LO))+'%"></span><span class="z2-dot'+(o?' over':'')+'" style="left:'+pos(r.hr)+'%"></span></div>'+
-        '<div class="z2-hr'+(o?' over':'')+'">'+r.hr+'<span class="unit" style="font-size:11px;color:var(--muted);margin-left:2px">bpm</span></div></div>';
+        '<div class="z2-hr'+(o?' over':'')+'">'+r.hr+(u?'<span class="unit" style="font-size:10px;color:var(--muted);margin-left:2px">↓</span>':'')+'<span class="unit" style="font-size:11px;color:var(--muted);margin-left:2px">bpm</span></div></div>';
     }).join("");
     box.innerHTML=html;
     var f=document.getElementById("m12Z2Foot");
-    if(f){f.textContent="초록 띠가 존2(130~143bpm), 막대 축은 "+AX0+"~"+AX1+"bpm이다. 노르웨지안·템포·인터벌 같은 강도 훈련 "+hard+"회는 뺐다. 143을 넘은 날은 다음 이지·LSD에서 페이스를 늦춰 심박을 먼저 맞춘다.";}
+    if(f){f.textContent="초록 띠가 존2(130~143bpm), 막대 축은 "+AX0+"~"+AX1+"bpm이다. ↓는 130 미만(존2보다 느림 — 상한 기준으로는 준수). 전날 수면은 가민 수면 기록(SLEEP_LOG), 필요량보다 1시간 넘게 짧으면 \u0027부족\u0027. 노르웨지안·템포·인터벌 같은 강도 훈련 "+hard+"회는 뺐다. 143을 넘은 날은 다음 이지·LSD에서 페이스를 늦춰 심박을 먼저 맞춘다.";}
   })();
 
   /* ---- 목표 추이 — TEN_K (10km 기록) · START_WEIGHT → WEIGHT_LOG 최신 · TARGET_WEIGHT (2026-12-11) ---- */
@@ -3094,6 +3179,7 @@
     /* 날짜별 카드: 한 줄 요약만 (빈 칸·걸음 수는 화면에서 뺌, 세부는 아래 상세의 '세부 기록 보기') */
     function sumRow(label,s){
       if(!s||s.kind==="none"){return "";}
+      if(s.when){label=s.when;} /* 슬롯 시간대 표기 덮어쓰기 (예: 저녁 칸의 오전 활동) 2026-12-12 */
       var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
       var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
       if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
@@ -3150,6 +3236,7 @@
     var E=esc;
     function sumLine(label,s){
       if(!s||s.kind==="none"){return "";}
+      if(s.when){label=s.when;} /* 슬롯 시간대 표기 덮어쓰기 (예: 저녁 칸의 오전 활동) 2026-12-12 */
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
       if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
       if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
@@ -3157,6 +3244,7 @@
     }
     function moreLine(label,s,skipWeightDetail){
       if(!s||s.kind==="none"){return "";}
+      if(s.when){label=s.when;} /* 슬롯 시간대 표기 덮어쓰기 (예: 저녁 칸의 오전 활동) 2026-12-12 */
       var parts=[];
       if(s.timeDetail){parts.push(s.timeDetail);}
       if(s.detail&&!(skipWeightDetail&&s.kind==="weight")){parts.push(s.detail);}

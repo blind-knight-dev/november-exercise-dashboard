@@ -13,6 +13,9 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 ## 매일 업데이트 순서
 
 1. `data/2026-12.js`에서 가민 값을 고친다: `DATA_DAY`, `DAYS_12`의 그날 칸(`done:true` / `missed:true`, `km`, `hr`), `DUR12`, `ACT_12`, `RECOVERY_14`, `WEIGHT_LOG`, `GEAR`, `MONTH_CMP`.
+   - `SLEEP_LOG`: 가민 수면(/app/sleep)에서 그날(깨어난 날) 줄을 끝에 추가 — `{d:"12/13",score:84,min:394,need:420,bed:"00:00",wake:"06:34"}` (min·need는 분). 28줄을 넘으면 맨 앞 줄을 지운다. 수면·기상 카드와 존2 카드의 '전날 수면'이 이 값으로 계산된다.
+   - 활동이 칸 이름과 다른 시간대면 슬롯에 `when:"오전"`처럼 적는다 (예: 저녁 칸에 들어간 오전 자전거).
+   - 계획에 없던 러닝은 `planKm:0`으로 둔다 — 실시 횟수에만 들어가고 계획 횟수에는 안 들어간다.
 2. 바뀐 문구는 같은 파일 맨 아래 `TEXT`에서 고친다. 키 이름이 화면의 칸 이름이다 (`m12Today`, `m12AchieveList` 등).
 3. `node tools/check.js`를 실행해 `✓ 점검 통과`를 확인한다. GitHub에 올리면 Actions의 "대시보드 점검"이 같은 검사를 한다.
 
@@ -20,6 +23,13 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 
 - 새 10km 이상 기록 → `TEN_K`에 한 줄 추가
 - 목표 체중을 정하면 → `TARGET_WEIGHT`에 숫자
+
+## 글 칸 작성 기준 (2026-12-12)
+
+- `m12Today`(맨 위 한 줄)는 **핵심만 한 줄**: 오늘 한 운동 · 평균 심박 · 수면 점수 · 준비 상태 · 기준 시각. 걸음 정정, 활동 ID 같은 세부는 `m12AchieveList`·`DAYS_12` 상세로.
+- 존2 표기: 130~143bpm 안이면 "존2 안", 130 미만이면 "상한 143 이하(존2보다 느림)", 143 초과면 "143 초과". 130 미만을 "존2 안"이라고 쓰지 않는다.
+- 지시·변경 이력("○○ 지시로 취소")은 `m12HeadNote`(변경 내역)에 모으고, 다른 칸에서는 결과만 짧게 쓴다.
+- `m12BodyList`의 날짜별 "MM/DD 트레이닝 상태" 줄은 화면에서 최근 2일만 펼쳐진다 — 줄 머리 형식을 지킨다.
 
 ## 오류가 나면
 
