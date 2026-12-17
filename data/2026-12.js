@@ -108,21 +108,23 @@ window.DASH_DATA["2026-12"] = (function(){
   var ACT_LAST_12=17; /* 마지막으로 값이 있는 날 (없으면 0) */
 
   var DATA_DAY=17; /* 데이터 기준일 — 12월 N일 */
-  var RECOVERY_14=[ /* 가민 실측 — 수면 점수 / HRV 상태(7일 평균, ms) / 트레이닝 준비 상태 */
-    {d:"12/4",sleep:80,hrv:54,ready:68},
-    {d:"12/5",sleep:83,hrv:58,ready:72},
-    {d:"12/6",sleep:68,hrv:57,ready:60},
-    {d:"12/7",sleep:93,hrv:60,ready:65},
-    {d:"12/8",sleep:84,hrv:61,ready:27},
+  var RECOVERY_14=[ /* 가민 실측 — 수면 점수 / HRV 상태(7일 평균, ms) / 트레이닝 준비 상태
+     숫자 칸 (2026-12-17 추가, 없으면 빼도 됨): status 트레이닝 상태 · acute 단기 부하 · acuteSt 단기 부하 상태 · vo2 VO₂ Max
+     · rhr 안정시 심박 · bb 바디 배터리(아침) · recH 회복 시간(시간) · stress 스트레스 평균 */
+    {d:"12/4",sleep:80,hrv:54,ready:68,status:"생산적",acute:633,acuteSt:"최적",vo2:43,bb:22,rhr:54},
+    {d:"12/5",sleep:83,hrv:58,ready:72,status:"생산적",acute:534,acuteSt:"최적",vo2:43,bb:31,rhr:54},
+    {d:"12/6",sleep:68,hrv:57,ready:60,status:"생산적",acute:730,acuteSt:"최적",vo2:43,rhr:58},
+    {d:"12/7",sleep:93,hrv:60,ready:65,status:"생산적",acute:617,acuteSt:"최적",vo2:43,bb:66,rhr:50},
+    {d:"12/8",sleep:84,hrv:61,ready:27,status:"생산적",acute:814,acuteSt:"최적",vo2:44},
     {d:"12/9",sleep:86,hrv:60,ready:57},
-    {d:"12/10",sleep:82,hrv:61,ready:78},
-    {d:"12/11",sleep:84,hrv:60,ready:82},
-    {d:"12/12",sleep:84,hrv:63,ready:78},
-    {d:"12/13",sleep:95,hrv:66,ready:75},
-    {d:"12/14",sleep:76,hrv:63,ready:89},
-    {d:"12/15",sleep:89,hrv:62,ready:95},
-    {d:"12/16",sleep:68,hrv:62,ready:79},
-    {d:"12/17",sleep:92,hrv:63,ready:100}
+    {d:"12/10",sleep:82,hrv:61,ready:78,status:"생산적",acute:577,acuteSt:"최적",vo2:44,rhr:52},
+    {d:"12/11",sleep:84,hrv:60,ready:82,status:"생산적",acute:466,acuteSt:"최적",vo2:44,rhr:53},
+    {d:"12/12",sleep:84,hrv:63,ready:78,status:"생산적",acute:415,acuteSt:"최적",vo2:44,rhr:51},
+    {d:"12/13",sleep:95,hrv:66,ready:75,status:"생산적",acute:427,acuteSt:"최적",vo2:43,rhr:50},
+    {d:"12/14",sleep:76,hrv:63,ready:89,status:"생산적",acute:337,acuteSt:"낮음",vo2:43,rhr:51},
+    {d:"12/15",sleep:89,hrv:62,ready:95,status:"운동 능력 향상",acute:258,acuteSt:"낮음",vo2:43,bb:54,rhr:51},
+    {d:"12/16",sleep:68,hrv:62,ready:79,status:"운동 능력 향상",acute:179,acuteSt:"낮음",vo2:43,rhr:49},
+    {d:"12/17",sleep:92,hrv:63,ready:100,status:"운동 능력 향상",acute:129,acuteSt:"낮음",vo2:43,rhr:49}
   ];
   var SLEEP_LOG=[ /* 가민 수면(/app/sleep 4주 표) — d=깨어난 날 · score 수면 점수 · min 수면 시간(분) · need 가민 수면 필요량(분) · bed 취침 · wake 기상. 매일 동기화 때 그날 줄을 맨 끝에 추가하고 28줄 넘으면 맨 앞을 지운다 (2026-12-12 추가) */
     {d:"11/20",score:84,min:393,need:470,bed:"22:13",wake:"4:50"},

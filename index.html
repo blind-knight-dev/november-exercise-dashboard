@@ -377,7 +377,7 @@
   .schedule td{padding:8px 10px}
   .section-head .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
   /* 겹치거나 관리용인 안내 숨김: 운동 시간 카드(상단 바와 같은 값) · GEAR/TEN_K 안내 문구 */
-  .kpis[aria-label="12월 운동 시간"],p[data-text="m12TimeNote"],#m12Gear + p,#m12GoalFoot{display:none!important}
+  .kpis.act-kpis[aria-label$="월 운동 시간"],p[data-text="m12TimeNote"],.gear-grid + p,[id^="m12GoalFoot"]{display:none!important}
   /* 긴 글은 줄여 보이고, 누르면 펼친다 */
   .cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer}
   .cx.cx3{-webkit-line-clamp:3;line-clamp:3}
@@ -545,6 +545,11 @@
   svg.load-chart,svg.wpath{width:100%;height:auto;display:block;margin-top:10px}
   .wpath-cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12.5px}
   .wpath-cp span{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-weight:700;white-space:nowrap}
+  .gnum{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0 0}
+  .gnum > div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  .gnum span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .gnum b{font-size:16px;font-variant-numeric:tabular-nums}
+  .gnum small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
 </style>
 </head>
 <body>
@@ -2671,22 +2676,39 @@
   setView("table");
 })();
 
-/* ===== 2026년 12월 탭 (계획) ===== */
-(function(){ try { (function(){
+/* ===== 달별 탭 그리기 (2026-12-17 · 12월 탭 코드를 달 공통으로 바꿈) =====
+   window.dashRenderMonth(KEY, PANEL) — KEY "2026-12" 같은 달 이름, PANEL은 그 달 탭(#month-KEY).
+   12월은 이 파일에 있는 화면을 그대로 쓰고, 2027-01부터는 12월 화면 틀을 복사해 id 끝에 "__YYYYMM"을 붙여 쓴다.
+   데이터는 data/KEY.js (window.DASH_DATA[KEY]) 하나만 읽는다. */
+window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   "use strict";
+  var Y=+KEY.slice(0,4), MO=+KEY.slice(5,7), NDAYS=new Date(Y,MO,0).getDate(), MOK=MO+"월", MS=MO+"/";
+  var SUF=PANEL.getAttribute("data-id-suf")||"";
+  function $id(id){return PANEL.querySelector('[id="'+id+SUF+'"]');}
+  function yearOf(m){return (m-MO>6)?Y-1:((MO-m>6)?Y+1:Y);}
+  /* 월~일 기준 주 구간 (12월: 1~6 · 7~13 · 14~20 · 21~27 · 28~31) */
+  var WEEKS=(function(){var w=[],from=1;for(var d=1;d<=NDAYS;d++){var dw=new Date(Y,MO-1,d).getDay();if(dw===0||d===NDAYS){w.push({label:from+"~"+d+"일",from:from,to:d});from=d+1;}}return w;})();
+  /* TEXT 키: 12월 파일은 m12Today 같은 이름, 새 달 파일은 today 같은 짧은 이름도 받는다 */
+  function normText(T){var o={},k;for(k in T){o[k]=T[k];}for(k in T){if(!/^[mg]12/.test(k)){var c=k.charAt(0).toUpperCase()+k.slice(1);if(o["m12"+c]==null){o["m12"+c]=T[k];}if(o["g12"+c]==null){o["g12"+c]=T[k];}}}return o;}
+  (function(){ /* 주별 보기 칩을 그 달 주 구간으로 다시 만든다 */
+    var g=$id("m12WeekFilters"); if(!g){return;}
+    var html='<button type="button" class="chip" data-week="all" aria-pressed="true">'+MOK+' 전체</button>';
+    WEEKS.forEach(function(w,i){html+='<button type="button" class="chip" data-week="w'+(i+1)+'" aria-pressed="false">'+w.label+'</button>';});
+    g.innerHTML=html;
+  })();
   var DOW=["일","월","화","수","목","금","토"];
-  function dowFor(d){return DOW[(d+1)%7];}          /* 12/1 = 화요일 */
+  function dowFor(d){return DOW[new Date(Y,MO-1,d).getDay()];}
   function fmt(n){return (Math.round(n*100)/100).toString().replace(/\.0+$/,"");}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
   function slot(kind,label,opts){var s={kind:kind,label:label};if(opts){for(var k in opts){s[k]=opts[k];}}return s;}
   function none(){return slot("none","—");}
-  /* 12월 데이터는 data/2026-12.js에 있다 (매일 동기화는 그 파일만 고친다) */
-  var M=(window.DASH_DATA||{})["2026-12"];
-  if(!M){ if(window.dashError){window.dashError("12월","data/2026-12.js를 읽지 못했어요");} return; }
-  var DAYS_12=M.DAYS_12, FORM_TEXT=M.FORM_TEXT, KEY_TEXT=M.KEY_TEXT, DUR12=M.DUR12, RUN_PLAN_KM=M.RUN_PLAN_KM, RUN_CANCELED_KM=M.RUN_CANCELED_KM, ACT_12=M.ACT_12, ACT_LAST_12=M.ACT_LAST_12, DATA_DAY=M.DATA_DAY, RECOVERY_14=M.RECOVERY_14, WEIGHT_LOG=M.WEIGHT_LOG, ASSIST_OFFSET=M.ASSIST_OFFSET, GEAR=M.GEAR, MONTH_CMP=M.MONTH_CMP, TEN_K=M.TEN_K, TARGET_WEIGHT=M.TARGET_WEIGHT, TEXT=M.TEXT;
+  /* 달마다 데이터는 data/YYYY-MM.js에 있다 (매일 동기화는 그 파일만 고친다) */
+  var M=(window.DASH_DATA||{})[KEY];
+  if(!M){ if(window.dashError){window.dashError(MOK,"data/"+KEY+".js를 읽지 못했어요");} return; }
+  var DAYS_12=M.DAYS||M["DAYS_"+MO]||M.DAYS_12, FORM_TEXT=M.FORM_TEXT, KEY_TEXT=M.KEY_TEXT, DUR12=M.DUR||M["DUR"+MO]||M.DUR12||{}, RUN_PLAN_KM=M.RUN_PLAN_KM, RUN_CANCELED_KM=M.RUN_CANCELED_KM, ACT_12=M.ACT||M["ACT_"+MO]||M.ACT_12||{}, ACT_LAST_12=M.ACT_LAST||M["ACT_LAST_"+MO]||M.ACT_LAST_12||{}, DATA_DAY=M.DATA_DAY, RECOVERY_14=M.RECOVERY_14, WEIGHT_LOG=M.WEIGHT_LOG, ASSIST_OFFSET=M.ASSIST_OFFSET, GEAR=M.GEAR, MONTH_CMP=M.MONTH_CMP, TEN_K=M.TEN_K, TARGET_WEIGHT=M.TARGET_WEIGHT, TEXT=normText(M.TEXT||{});
   var TEN_K=M.TEN_K||[], TARGET_WEIGHT=M.TARGET_WEIGHT, START_WEIGHT=M.START_WEIGHT||null;
-  window.dashApplyText(TEXT, document.getElementById("month-12"));
+  window.dashApplyText(TEXT, PANEL);
 
 
 
@@ -2713,27 +2735,27 @@
       if(s.kind==="bike"){if(!s.noPlan){bPlan++;} if(s.done){bDone++; bKm+=(s.km||0);}}
     });
   });
-  if(Math.abs(runPlanSum+RUN_CANCELED_KM-RUN_PLAN_KM)>0.001&&window.console){console.warn("12월 계획 합계 "+fmt(runPlanSum+RUN_CANCELED_KM)+"km(취소 "+fmt(RUN_CANCELED_KM)+"km 포함) — 고정 목표 "+RUN_PLAN_KM+"km와 다름");}
+  if(Math.abs(runPlanSum+RUN_CANCELED_KM-RUN_PLAN_KM)>0.001&&window.console){console.warn(MOK+" 계획 합계 "+fmt(runPlanSum+RUN_CANCELED_KM)+"km(취소 "+fmt(RUN_CANCELED_KM)+"km 포함) — 고정 목표 "+RUN_PLAN_KM+"km와 다름");}
   var runPlanToDate=0;
   DAYS_12.forEach(function(day){ if(day.d>DATA_DAY){return;} [day.morning,day.lunch,day.evening].forEach(function(s){ if(s&&s.kind==="run"&&!s.noPlan){runPlanToDate+=(s.planKm!=null?s.planKm:(s.km||0));} }); });
-  document.getElementById("m12KpiRunKm").textContent=fmt(runDoneKm);
-  document.getElementById("m12KpiRunGoal").textContent=fmt(runPlanKm);
-  document.getElementById("m12RunBar").style.width=(runPlanKm?(runDoneKm/runPlanKm*100):0)+"%";
+  $id("m12KpiRunKm").textContent=fmt(runDoneKm);
+  $id("m12KpiRunGoal").textContent=fmt(runPlanKm);
+  $id("m12RunBar").style.width=(runPlanKm?(runDoneKm/runPlanKm*100):0)+"%";
   (function(){
     var diff=Math.round((runDoneKm-runPlanToDate)*100)/100;
     var tail=diff>0?(fmt(diff)+"km 앞섬"):diff<0?(fmt(-diff)+"km 부족"):"계획과 같음";
-    document.getElementById("m12KpiRunFoot").textContent=(runDoneKm>0||runPlanToDate>0)
-      ? "12/"+DATA_DAY+"까지 계획 "+fmt(runPlanToDate)+"km → 실적 "+fmt(runDoneKm)+"km · "+tail+" · 목표의 "+Math.round(runDoneKm/runPlanKm*100)+"%"
-      : "실적 0km · 12월 1일 시작 · 매일 20시 가민 동기화로 채워짐";
+    $id("m12KpiRunFoot").textContent=(runDoneKm>0||runPlanToDate>0)
+      ? MS+DATA_DAY+"까지 계획 "+fmt(runPlanToDate)+"km → 실적 "+fmt(runDoneKm)+"km · "+tail+" · 목표의 "+Math.round(runDoneKm/runPlanKm*100)+"%"
+      : "실적 0km · "+MOK+" 1일 시작 · 매일 20시 가민 동기화로 채워짐";
   })();
-  document.getElementById("m12KpiRunDays").innerHTML=runDaysDone+' <span class="unit">/ '+runDaysPlan+'회</span>'; /* 실시 / 계획 (계획 외 러닝은 실시에만) 2026-12-12 */
-  document.getElementById("m12KpiWeight").textContent=wPlan+"회";
-  document.getElementById("m12KpiBike").textContent=bPlan+"회";
+  $id("m12KpiRunDays").innerHTML=runDaysDone+' <span class="unit">/ '+runDaysPlan+'회</span>'; /* 실시 / 계획 (계획 외 러닝은 실시에만) 2026-12-12 */
+  $id("m12KpiWeight").textContent=wPlan+"회";
+  $id("m12KpiBike").textContent=bPlan+"회";
 
   /* ---- 12월 달성 게이지 (2026-12-02) — 자전거는 계획 0회라 나눗셈 없이 실시만 표기 ---- */
   (function(){
     function fill(id,doneStr,planStr,doneNum,planNum){
-      var v=document.getElementById(id+"Val"), p=document.getElementById(id+"Pct"), b=document.getElementById(id+"Bar");
+      var v=$id(id+"Val"), p=$id(id+"Pct"), b=$id(id+"Bar");
       if(v){v.innerHTML=doneStr+' <span class="plan">/ '+planStr+'</span>';}
       var r=planNum?doneNum/planNum:0;
       if(p){p.textContent=planNum?(Math.round(r*100)+"%"):"—";}
@@ -2741,13 +2763,13 @@
     }
     fill("g12Run",fmt(runDoneKm),fmt(RUN_PLAN_KM)+"km",runDoneKm,RUN_PLAN_KM);
     fill("g12W",wDone,wPlan+"회",wDone,wPlan);
-    var days=document.getElementById("g12RunDays");
+    var days=$id("g12RunDays");
     if(days){days.textContent=runDaysDone+"회";}
-    var bv=document.getElementById("g12BVal");
+    var bv=$id("g12BVal");
     if(bv){bv.innerHTML='<span class="plan">계획 0회(동절기 중단) · 실시</span> '+bDone+'회 <span class="plan">('+fmt(bKm)+"km)</span>";}
   })();
-  var bikeFoot=document.getElementById("m12KpiBikeFoot");
-  if(bikeFoot){bikeFoot.textContent=bDone?("계획 없음(동절기 중단) · 실시 "+bDone+"회 "+fmt(bKm)+"km"):"12월은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체";}
+  var bikeFoot=$id("m12KpiBikeFoot");
+  if(bikeFoot){bikeFoot.textContent=bDone?("계획 없음(동절기 중단) · 실시 "+bDone+"회 "+fmt(bKm)+"km"):MOK+"은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체";}
 
   /* ---- 운동 시간 KPI (12월 누적) ---- */
   var tRun=0,tW=0,tB=0,tDays=0;
@@ -2756,16 +2778,16 @@
     tRun+=od.run||0; tW+=od.w||0; tB+=od.b||0;
     if((od.run||0)+(od.w||0)+(od.b||0)){tDays++;}
   }
-  document.getElementById("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
+  $id("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
   /* 상단 운동 시간 바(#durbar)가 DUR12에서 자동 계산하도록 넘긴다 (2026-12-01) */
-  window.DUR12_TOT={run:tRun, w:tW, b:tB};
-  document.getElementById("m12KpiTimeTotalFoot").textContent=tDays?("12월 "+tDays+"일분 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):"12월 1일부터 가민 동기화로 채워짐";
-  document.getElementById("m12KpiTimeRun").textContent=fmtDur(tRun);
-  document.getElementById("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 "+runDaysPlan+"회"+(TEXT.m12TimeRunPlan?" · "+TEXT.m12TimeRunPlan.replace(/^계획\s*/,""):"");
-  document.getElementById("m12KpiTimeW").textContent=fmtDur(tW);
-  document.getElementById("m12KpiTimeWFoot").textContent=durCnt("w")+"회 · 계획 "+wPlan+"회";
-  document.getElementById("m12KpiTimeBike").textContent=fmtDur(tB);
-  document.getElementById("m12KpiTimeBikeFoot").textContent=durCnt("b")?durCnt("b")+"회 · 계획 없음(동절기 중단)":"동절기 중단 · 12월 계획 없음";
+  window.DUR_TOT=window.DUR_TOT||{}; window.DUR_TOT[KEY]={run:tRun, w:tW, b:tB}; if(KEY==="2026-12"){window.DUR12_TOT=window.DUR_TOT[KEY];}
+  $id("m12KpiTimeTotalFoot").textContent=tDays?(MOK+" "+tDays+"일분 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):MOK+" 1일부터 가민 동기화로 채워짐";
+  $id("m12KpiTimeRun").textContent=fmtDur(tRun);
+  $id("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 "+runDaysPlan+"회"+(TEXT.m12TimeRunPlan?" · "+TEXT.m12TimeRunPlan.replace(/^계획\s*/,""):"");
+  $id("m12KpiTimeW").textContent=fmtDur(tW);
+  $id("m12KpiTimeWFoot").textContent=durCnt("w")+"회 · 계획 "+wPlan+"회";
+  $id("m12KpiTimeBike").textContent=fmtDur(tB);
+  $id("m12KpiTimeBikeFoot").textContent=durCnt("b")?durCnt("b")+"회 · 계획 없음(동절기 중단)":"동절기 중단 · "+MOK+" 계획 없음";
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
   function actKpis(){
@@ -2785,14 +2807,14 @@
     }
     function n(x){return x.toLocaleString();}
     if(!mDays){return;}
-    document.getElementById("m12KpiStepsMonth").textContent=n(mS);
-    document.getElementById("m12KpiStepsMonthFoot").textContent="일평균 "+n(Math.round(mS/mDays))+"보 · "+mDays+"일 합계";
-    document.getElementById("m12KpiStepsWeek").textContent=n(wS);
-    document.getElementById("m12KpiStepsWeekFoot").textContent="일평균 "+n(Math.round(wS/wDays))+"보 · "+wDays+"일 합계";
-    document.getElementById("m12KpiFloorsMonth").textContent=n(mF);
-    document.getElementById("m12KpiFloorsMonthFoot").textContent="일평균 "+(Math.round(mF/mDays*10)/10)+"층 · "+mDays+"일 합계";
-    document.getElementById("m12KpiFloorsWeek").textContent=n(wF);
-    document.getElementById("m12KpiFloorsWeekFoot").textContent="일평균 "+(Math.round(wF/wDays*10)/10)+"층 · "+wDays+"일 합계";
+    $id("m12KpiStepsMonth").textContent=n(mS);
+    $id("m12KpiStepsMonthFoot").textContent="일평균 "+n(Math.round(mS/mDays))+"보 · "+mDays+"일 합계";
+    $id("m12KpiStepsWeek").textContent=n(wS);
+    $id("m12KpiStepsWeekFoot").textContent="일평균 "+n(Math.round(wS/wDays))+"보 · "+wDays+"일 합계";
+    $id("m12KpiFloorsMonth").textContent=n(mF);
+    $id("m12KpiFloorsMonthFoot").textContent="일평균 "+(Math.round(mF/mDays*10)/10)+"층 · "+mDays+"일 합계";
+    $id("m12KpiFloorsWeek").textContent=n(wF);
+    $id("m12KpiFloorsWeekFoot").textContent="일평균 "+(Math.round(wF/wDays*10)/10)+"층 · "+wDays+"일 합계";
   }
   actKpis();
 
@@ -2819,13 +2841,13 @@
 
   /* ---- 1. 이번 주(월~일) 잔여 목표 ---- */
   (function weekCard(){
-    var card=document.getElementById("m12WeekCard");
+    var card=$id("m12WeekCard");
     if(!card){return;}
     var idx=DOW.indexOf(dowFor(DATA_DAY)); /* 0=일 … 6=토 */
     var monday=DATA_DAY-(idx===0?6:idx-1);
     var sunday=monday+6;
     if(monday<1){monday=1;}
-    if(sunday>31){sunday=31;}
+    if(sunday>NDAYS){sunday=NDAYS;}
     var runPlan=0,runDone=0,wPlan=0,wDone=0,runRows=[],wRows=[],cancelDays=[];
     DAYS_12.forEach(function(day){
       if(day.d<monday||day.d>sunday){return;}
@@ -2836,23 +2858,23 @@
           var pk=(s.planKm!=null?s.planKm:(s.km||0));
           runPlan+=pk;
           if(s.done){runDone+=(s.km||0);}
-          else{runRows.push({t:"12/"+day.d+"("+dowFor(day.d)+") "+fmt(pk)+"km",lsd:!!day.key});}
+          else{runRows.push({t:MS+day.d+"("+dowFor(day.d)+") "+fmt(pk)+"km",lsd:!!day.key});}
         }
         if(s.kind==="weight"&&!s.noPlan){
           wPlan++;
           if(s.done){wDone++;}
-          else{wRows.push({t:"12/"+day.d+"("+dowFor(day.d)+") "+(s.short||s.label||"웨이트")});}
+          else{wRows.push({t:MS+day.d+"("+dowFor(day.d)+") "+(s.short||s.label||"웨이트")});}
         }
       });
     });
     var remRun=Math.max(0,runPlan-runDone), remW=Math.max(0,wPlan-wDone);
-    document.getElementById("m12WeekRange").textContent="12/"+monday+"("+dowFor(monday)+") ~ 12/"+sunday+"("+dowFor(sunday)+") · 기준 12/"+DATA_DAY;
-    document.getElementById("m12WeekRunMain").innerHTML=(remRun>0?'<span class="rest">'+fmt(remRun)+'</span>km 남음':'<span class="rest">목표 달성</span>');
-    document.getElementById("m12WeekRunBar").style.width=(runPlan?Math.min(100,runDone/runPlan*100):0)+"%";
-    document.getElementById("m12WeekRunFoot").textContent="계획 "+fmt(runPlan)+"km · 완료 "+fmt(runDone)+"km ("+(runPlan?Math.round(runDone/runPlan*100):0)+"%)";
-    document.getElementById("m12WeekWMain").innerHTML=(remW>0?'<span class="rest">'+remW+'</span>회 남음':'<span class="rest">목표 달성</span>');
-    document.getElementById("m12WeekWBar").style.width=(wPlan?Math.min(100,wDone/wPlan*100):0)+"%";
-    document.getElementById("m12WeekWFoot").textContent="계획 "+wPlan+"회 · 완료 "+wDone+"회";
+    $id("m12WeekRange").textContent=MS+monday+"("+dowFor(monday)+") ~ "+MS+sunday+"("+dowFor(sunday)+") · 기준 "+MS+DATA_DAY;
+    $id("m12WeekRunMain").innerHTML=(remRun>0?'<span class="rest">'+fmt(remRun)+'</span>km 남음':'<span class="rest">목표 달성</span>');
+    $id("m12WeekRunBar").style.width=(runPlan?Math.min(100,runDone/runPlan*100):0)+"%";
+    $id("m12WeekRunFoot").textContent="계획 "+fmt(runPlan)+"km · 완료 "+fmt(runDone)+"km ("+(runPlan?Math.round(runDone/runPlan*100):0)+"%)";
+    $id("m12WeekWMain").innerHTML=(remW>0?'<span class="rest">'+remW+'</span>회 남음':'<span class="rest">목표 달성</span>');
+    $id("m12WeekWBar").style.width=(wPlan?Math.min(100,wDone/wPlan*100):0)+"%";
+    $id("m12WeekWFoot").textContent="계획 "+wPlan+"회 · 완료 "+wDone+"회";
     var h="";
     if(runRows.length){
       h+='<span>남은 러닝</span>'+runRows.map(function(o){return '<span class="wd-chip '+(o.lsd?"lsd":"km")+'">'+o.t+(o.lsd?" ★LSD":"")+'</span>';}).join("");
@@ -2861,13 +2883,13 @@
       h+='<span style="margin-left:6px">남은 웨이트</span>'+wRows.map(function(o){return '<span class="wd-chip">'+o.t+'</span>';}).join("");
     }
     if(!runRows.length&&!wRows.length){h=cancelDays.length?'<span class="wd-chip">이번 주 남은 계획 없음</span>':'<span class="wd-chip">이번 주 계획을 모두 채웠습니다</span>';}
-    if(cancelDays.length){h+='<span style="margin-left:6px">운동 취소</span>'+cancelDays.map(function(d){return '<span class="wd-chip">12/'+d+'('+dowFor(d)+')</span>';}).join("")+'<span class="wd-chip">안정·휴식 (주말까지 운동 취소)</span>';}
-    document.getElementById("m12WeekDays").innerHTML=h;
+    if(cancelDays.length){h+='<span style="margin-left:6px">운동 취소</span>'+cancelDays.map(function(d){return '<span class="wd-chip">'+MS+d+'('+dowFor(d)+')</span>';}).join("")+'<span class="wd-chip">안정·휴식 (주말까지 운동 취소)</span>';}
+    $id("m12WeekDays").innerHTML=h;
   })();
 
   /* ---- 2. 수면 · HRV · 준비 상태 추이 (최근 14일) ---- */
   (function trends(){
-    var box=document.getElementById("m12TrendRows");
+    var box=$id("m12TrendRows");
     if(!box||!RECOVERY_14.length){return;}
     var rows=[{name:"수면 점수",unit:"점",key:"sleep"},{name:"HRV",unit:"ms",key:"hrv",sub:"7일 평균"},{name:"준비 상태",unit:"점",key:"ready"}];
     box.innerHTML=rows.map(function(r){
@@ -2879,36 +2901,36 @@
         '<div>'+spark(vals)+'</div>'+
         '<div class="t-now">'+now+'<span class="unit">'+r.unit+'</span><small>14일 평균 '+Math.round(avg)+'</small><small>전일 '+(dl>0?"+":"")+dl+'</small></div></div>';
     }).join("");
-    document.getElementById("m12TrendFoot").textContent="가민 실측 · "+RECOVERY_14[0].d+"~"+RECOVERY_14[RECOVERY_14.length-1].d+" · HRV는 가민 'HRV 상태' 값(7일 평균)"+(TEXT.m12TrendAsOf?" · "+TEXT.m12TrendAsOf:"");
+    $id("m12TrendFoot").textContent="가민 실측 · "+RECOVERY_14[0].d+"~"+RECOVERY_14[RECOVERY_14.length-1].d+" · HRV는 가민 'HRV 상태' 값(7일 평균)"+(TEXT.m12TrendAsOf?" · "+TEXT.m12TrendAsOf:"");
   })();
 
   /* ---- 3. 체중 추이 & 어시스트 친업 목표 중량 ---- */
   (function weightCard(){
     var now=WEIGHT_LOG[WEIGHT_LOG.length-1], prev=WEIGHT_LOG[WEIGHT_LOG.length-2];
-    var box=document.getElementById("m12WeightNow");
+    var box=$id("m12WeightNow");
     if(!box||!now){return;}
     var dl=now.kg-prev.kg;
     box.innerHTML='<div class="w-now"><span class="w-val">'+now.kg.toFixed(1)+'kg</span>'+
       '<span class="w-delta '+(dl>0?"up":"down")+'">'+(dl>0?"▲ +":"▼ ")+Math.abs(dl).toFixed(1)+'kg</span>'+
       '<span class="muted small">'+now.d+(M.HEIGHT_M?" · BMI "+(now.kg/(M.HEIGHT_M*M.HEIGHT_M)).toFixed(1):"")+" · 직전 "+prev.d+" "+prev.kg.toFixed(1)+"kg</span></div>";
     (function(){ /* 마지막 측정 경과일 (2026-12-12) */
-      var p=now.d.split("/"), md=new Date(2026,+p[0]-1,+p[1]), dd=new Date(2026,11,DATA_DAY);
+      var p=now.d.split("/"), md=new Date(yearOf(+p[0]),+p[0]-1,+p[1]), dd=new Date(Y,MO-1,DATA_DAY);
       var gap=Math.round((dd-md)/86400000);
       if(gap>=3){box.innerHTML+='<div class="small" style="margin-top:4px;color:var(--red);font-weight:700">마지막 측정 '+gap+'일 전 ('+now.d+') — 새 측정이 없어 추이가 멈춰 있다</div>';}
     })();
-    document.getElementById("m12WeightSpark").innerHTML=spark(WEIGHT_LOG.map(function(o){return o.kg;}));
+    $id("m12WeightSpark").innerHTML=spark(WEIGHT_LOG.map(function(o){return o.kg;}));
     var first=WEIGHT_LOG[0];
-    document.getElementById("m12WeightFoot").innerHTML=first.d+" "+first.kg.toFixed(1)+"kg → "+now.d+" "+now.kg.toFixed(1)+"kg ("+(now.kg-first.kg>=0?"+":"")+ (now.kg-first.kg).toFixed(1)+"kg) · 측정 "+WEIGHT_LOG.length+"회 · 최저 "+(function(){var lo=WEIGHT_LOG[0]; WEIGHT_LOG.forEach(function(o){if(o.kg<lo.kg){lo=o;}}); return lo.d+" "+lo.kg.toFixed(1);})()+"kg";
+    $id("m12WeightFoot").innerHTML=first.d+" "+first.kg.toFixed(1)+"kg → "+now.d+" "+now.kg.toFixed(1)+"kg ("+(now.kg-first.kg>=0?"+":"")+ (now.kg-first.kg).toFixed(1)+"kg) · 측정 "+WEIGHT_LOG.length+"회 · 최저 "+(function(){var lo=WEIGHT_LOG[0]; WEIGHT_LOG.forEach(function(o){if(o.kg<lo.kg){lo=o;}}); return lo.d+" "+lo.kg.toFixed(1);})()+"kg";
     var target=now.kg-ASSIST_OFFSET;
     var rounded=Math.round(target*2)/2;
-    document.getElementById("m12Assist").innerHTML='<div class="a-label">어시스트 내로우 친업 목표 (체중 − '+ASSIST_OFFSET+'kg)</div>'+
+    $id("m12Assist").innerHTML='<div class="a-label">어시스트 내로우 친업 목표 (체중 − '+ASSIST_OFFSET+'kg)</div>'+
       '<div class="a-val">'+rounded.toFixed(1)+'kg</div>'+
       '<div class="a-foot">'+now.kg.toFixed(1)+' − '+ASSIST_OFFSET+' = '+target.toFixed(2)+'kg → 0.5kg 단위 '+rounded.toFixed(1)+'kg · 체중이 늘면 어시스트도 같이 올려 유효 부하 '+ASSIST_OFFSET+'kg을 유지한다.</div>';
   })();
 
   /* ---- 4. 러닝화 수명 게이지 ---- */
   (function gear(){
-    var wrap=document.getElementById("m12Gear");
+    var wrap=$id("m12Gear");
     if(!wrap){return;}
     wrap.innerHTML=GEAR.map(function(g){
       var pct=g.km/g.life*100, left=g.life-g.km;
@@ -2923,7 +2945,7 @@
 
   /* ---- 5. 10·11·12월 핵심 지표 비교 ---- */
   (function compare(){
-    var box=document.getElementById("m12Cmp");
+    var box=$id("m12Cmp");
     if(!box){return;}
     var head='<table><thead><tr><th></th>'+MONTH_CMP.map(function(c){return '<th>'+c.m+'<small>'+c.tag+'</small></th>';}).join("")+'</tr></thead><tbody>';
     function row(label,fn){
@@ -2939,7 +2961,7 @@
 
   /* ---- 달성 현황: 최근 2일만 펼치고 이전 기록은 접는다 (TEXT.m12AchieveList) (2026-12-11) ---- */
   (function achieveList(){
-    var box=document.getElementById("m12AchieveList");
+    var box=$id("m12AchieveList");
     if(!box||!TEXT.m12AchieveList){return;}
     var tmp=document.createElement("ul"); tmp.innerHTML=TEXT.m12AchieveList;
     var log=[], plan=[];
@@ -2956,14 +2978,14 @@
       det.appendChild(ul(older)); box.appendChild(det);
     }
     if(plan.length){
-      var ph=document.createElement("div"); ph.className="plan-head"; ph.textContent="12월 계획"; box.appendChild(ph);
+      var ph=document.createElement("div"); ph.className="plan-head"; ph.textContent=MOK+" 계획"; box.appendChild(ph);
       box.appendChild(ul(plan));
     }
   })();
 
   /* ---- 수면 · 기상 시각 — SLEEP_LOG {d:"12/12", score, min(수면 분), need(필요량 분), bed:"00:00", wake:"06:34"} (2026-12-12) ---- */
   (function sleepCard(){
-    var SL=M.SLEEP_LOG||[], box=document.getElementById("m12SleepChart"), st=document.getElementById("m12SleepStats");
+    var SL=M.SLEEP_LOG||[], box=$id("m12SleepChart"), st=$id("m12SleepStats");
     if(!box||!st||!SL.length){return;}
     function hm(min){min=Math.round(min); var s=min<0?"−":""; min=Math.abs(min); return s+Math.floor(min/60)+"h "+(min%60<10?"0":"")+(min%60)+"m";}
     function toMin(t){var p=t.split(":").map(Number); var m=p[0]*60+p[1]; return m<12*60?m+24*60:m;} /* 취침: 자정 넘김 보정 */
@@ -2986,7 +3008,7 @@
     var early=SL.filter(function(o){return toMin(o.wake)-1440<=5*60+15;});
     var last7=SL.slice(-7), debt=last7.reduce(function(s,o){return s+(o.need-o.min);},0);
     var shortN=SL.filter(function(o){return o.min<o.need-60;}).length;
-    document.getElementById("m12SleepChartFoot").textContent="가민 실측 "+SL[0].d+"~"+SL[n-1].d+" · 날짜는 깨어난 날 · 빨간 막대는 필요량보다 1시간 넘게 짧은 밤("+shortN+"일) · '5시'는 5:15 이전 기상";
+    $id("m12SleepChartFoot").textContent="가민 실측 "+SL[0].d+"~"+SL[n-1].d+" · 날짜는 깨어난 날 · 빨간 막대는 필요량보다 1시간 넘게 짧은 밤("+shortN+"일) · '5시'는 5:15 이전 기상";
     var rows=[
       ['평균 수면 / 필요량', hm(aMin)+' / '+hm(aNeed), '하루 '+hm(aNeed-aMin)+' 모자람 · 28일 평균'],
       ['5시 기상한 날 평균 수면', early.length?hm(avg(early,"min")):'—', early.length?(early.length+'일 · '+early.map(function(o){return o.d;}).join(", ")):'5:15 이전 기상 없음'],
@@ -2999,7 +3021,7 @@
 
   /* ---- m12BodyList: 날짜별 트레이닝 상태 줄은 최근 2일만 펼치고 나머지는 접는다 (2026-12-12) ---- */
   (function foldBody(){
-    var ul=document.querySelector('[data-text="m12BodyList"]'); if(!ul){return;}
+    var ul=PANEL.querySelector('[data-text="m12BodyList"]'); if(!ul){return;}
     var daily=Array.prototype.filter.call(ul.children,function(li){return /^\s*\d{1,2}\/\d{1,2} 트레이닝 상태/.test(li.textContent);});
     var older=daily.slice(0,Math.max(0,daily.length-2)); if(!older.length){return;}
     var li=document.createElement("li"); li.style.listStyle="none";
@@ -3011,7 +3033,7 @@
 
   /* ---- 존2 심박 점검 — 이지·LSD·회복 러닝의 평균 심박 (s.hr 또는 본문의 "평균 심박 NNN") (2026-12-11) ---- */
   (function zone2(){
-    var box=document.getElementById("m12Z2"); if(!box){return;}
+    var box=$id("m12Z2"); if(!box){return;}
     var LO=130, HI=143, AX0=115, AX1=175;
     var INTENSE=/노르웨지안|템포|인터벌|4x4|빌드업/;
     var rows=[], hard=0;
@@ -3033,23 +3055,23 @@
     var over=rows.filter(function(r){return r.hr>HI;}).length;
     var html='<div class="z2-sum">'+rows.length+'회 중 '+(inZ+under)+'회 상한 143 이하 <span class="muted" style="font-weight:600;font-size:13px">(존2 안 '+inZ+'회'+(under?' · 130 미만 '+under+'회':'')+')</span>'+(over?' · <span class="bad">'+over+'회 143 초과</span>':'')+'</div>';
     var SL=M.SLEEP_LOG||[];
-    function prevNight(d){var k="12/"+d; for(var i=0;i<SL.length;i++){if(SL[i].d===k){return SL[i];}} return null;}
+    function prevNight(d){var k=MS+d; for(var i=0;i<SL.length;i++){if(SL[i].d===k){return SL[i];}} return null;}
     function hm(min){return Math.floor(min/60)+"h"+(min%60<10?"0":"")+(min%60);}
     html+=rows.map(function(r){
       var o=r.hr>HI, u=r.hr<LO, sl=prevNight(r.d);
       var slTxt=sl?' · 전날 수면 '+hm(sl.min)+(sl.min<sl.need-60?' <span class="bad">부족</span>':''):'';
-      return '<div class="z2-row"><div class="z2-name">12/'+r.d+'<small>'+String(r.name).replace(/[<>&]/g,"")+slTxt+'</small></div>'+
+      return '<div class="z2-row"><div class="z2-name">'+MS+r.d+'<small>'+String(r.name).replace(/[<>&]/g,"")+slTxt+'</small></div>'+
         '<div class="z2-track"><span class="z2-band" style="left:'+pos(LO)+'%;width:'+(pos(HI)-pos(LO))+'%"></span><span class="z2-dot'+(o?' over':'')+'" style="left:'+pos(r.hr)+'%"></span></div>'+
         '<div class="z2-hr'+(o?' over':'')+'">'+r.hr+(u?'<span class="unit" style="font-size:10px;color:var(--muted);margin-left:2px">↓</span>':'')+'<span class="unit" style="font-size:11px;color:var(--muted);margin-left:2px">bpm</span></div></div>';
     }).join("");
     box.innerHTML=html;
-    var f=document.getElementById("m12Z2Foot");
+    var f=$id("m12Z2Foot");
     if(f){f.textContent="초록 띠가 존2(130~143bpm), 막대 축은 "+AX0+"~"+AX1+"bpm이다. ↓는 130 미만(존2보다 느림 — 상한 기준으로는 준수). 전날 수면은 가민 수면 기록(SLEEP_LOG), 필요량보다 1시간 넘게 짧으면 \u0027부족\u0027. 노르웨지안·템포·인터벌 같은 강도 훈련 "+hard+"회는 뺐다. 143을 넘은 날은 다음 이지·LSD에서 페이스를 늦춰 심박을 먼저 맞춘다.";}
   })();
 
   /* ---- 목표 추이 — TEN_K (10km 기록) · START_WEIGHT → WEIGHT_LOG 최신 · TARGET_WEIGHT (2026-12-11) ---- */
   (function goalCard(){
-    var box=document.getElementById("m12Goal"); if(!box){return;}
+    var box=$id("m12Goal"); if(!box){return;}
     function sec(t){var p=String(t).split(":").map(Number); return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];}
     function mmss(x){x=Math.round(x); var m=Math.floor(x/60), s2=x%60; return m+"′"+(s2<10?"0":"")+s2+"″";}
     var html="";
@@ -3071,8 +3093,8 @@
       html+='</div>';
     }
     box.innerHTML=html;
-    var f=document.getElementById("m12GoalFoot");
-    if(f){f.textContent=TARGET_WEIGHT?"10km 기록은 TEN_K, 체중은 WEIGHT_LOG 최신값으로 자동 갱신된다.":"목표 체중이 아직 없다. data/2026-12.js의 TARGET_WEIGHT에 숫자를 넣으면 남은 kg이 함께 표시된다.";}
+    var f=$id("m12GoalFoot");
+    if(f){f.textContent=TARGET_WEIGHT?"10km 기록은 TEN_K, 체중은 WEIGHT_LOG 최신값으로 자동 갱신된다.":"목표 체중이 아직 없다. "+"data/"+KEY+".js"+"의 TARGET_WEIGHT에 숫자를 넣으면 남은 kg이 함께 표시된다.";}
   })();
 
   /* ---- 날짜별 러닝 거리 차트 ---- */
@@ -3091,8 +3113,8 @@
     svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("class","chart"); svg.setAttribute("role","presentation");
     (function(){
       var miss=[], doneN=0;
-      DAYS_12.forEach(function(day){var s=runSlot(day); if(!s){return;} if(s.done){doneN++;} else if(s.missed){miss.push("12/"+day.d);}});
-      svg.setAttribute("aria-label","2026년 12월 날짜별 러닝 거리. 계획 합계 "+fmt(runPlanSum)+"km "+runDaysPlan+"회, 월 목표 "+fmt(runPlanKm)+"km. 실적 "+fmt(runDoneKm)+"km "+doneN+"회"+(miss.length?(", 미실시 "+miss.length+"회("+miss.join(", ")+")"):"")+".");
+      DAYS_12.forEach(function(day){var s=runSlot(day); if(!s){return;} if(s.done){doneN++;} else if(s.missed){miss.push(MS+day.d);}});
+      svg.setAttribute("aria-label",Y+"년 "+MOK+" 날짜별 러닝 거리. 계획 합계 "+fmt(runPlanSum)+"km "+runDaysPlan+"회, 월 목표 "+fmt(runPlanKm)+"km. 실적 "+fmt(runDoneKm)+"km "+doneN+"회"+(miss.length?(", 미실시 "+miss.length+"회("+miss.join(", ")+")"):"")+".");
     })();
     function el(name,attrs,parent){var e=document.createElementNS(ns,name);for(var k in attrs){e.setAttribute(k,attrs[k]);}if(parent){parent.appendChild(e);}return e;}
     function txt(x,yv,str,attrs){var t=el("text",{x:x,y:yv,"font-size":attrs&&attrs.size?attrs.size:10,"fill":attrs&&attrs.fill?attrs.fill:"#5d6c60","text-anchor":attrs&&attrs.anchor?attrs.anchor:"middle","font-weight":attrs&&attrs.bold?"700":"400"},svg);t.textContent=str;return t;}
@@ -3119,10 +3141,10 @@
       txt(cx,MT+ph+16,String(day.d),{size:10,bold:!!day.key,fill:day.key?"#9a6a12":"#5d6c60"});
       if(day.key){txt(cx,MT+ph+27,"★",{size:9,fill:"#9a6a12"});}
     });
-    document.getElementById("m12ChartWrap").appendChild(svg);
+    $id("m12ChartWrap").appendChild(svg);
 
-    var weeks=[{label:"1~6일",from:1,to:6},{label:"7~13일",from:7,to:13},{label:"14~20일",from:14,to:20},{label:"21~27일",from:21,to:27},{label:"28~31일",from:28,to:31}];
-    var wrap=document.getElementById("m12Weeks");
+    var weeks=WEEKS;
+    var wrap=$id("m12Weeks");
     weeks.forEach(function(w){
       var sum=0,cnt=0,dates=[];
       DAYS_12.forEach(function(d){
@@ -3134,14 +3156,14 @@
       div.innerHTML='<div class="wl"></div><div class="wv"></div><div class="small muted"></div>';
       div.querySelector(".wl").textContent=w.label;
       div.querySelector(".wv").innerHTML=fmt(sum)+' <span class="unit">km 계획</span>';
-      div.querySelector(".small").textContent=cnt?("러닝 "+cnt+"회 · 12/"+dates.join("·12/")):"러닝 없음";
+      div.querySelector(".small").textContent=cnt?("러닝 "+cnt+"회 · "+MS+dates.join("·"+MS)):"러닝 없음";
       wrap.appendChild(div);
     });
   })();
 
   /* ---- 일정 렌더링 ---- */
   var state={kind:"all",week:"all",view:"table",selected:1};
-  function weekOf(d){ if(d<=6){return "w1";} if(d<=13){return "w2";} if(d<=20){return "w3";} if(d<=27){return "w4";} return "w5"; }
+  function weekOf(d){ for(var i=0;i<WEEKS.length;i++){if(d<=WEEKS[i].to){return "w"+(i+1);}} return "w"+WEEKS.length; }
   function dayMatches(day){
     if(state.week!=="all"&&weekOf(day.d)!==state.week){return false;}
     if(state.kind==="all"){return true;}
@@ -3181,7 +3203,7 @@
   }
   function actRow(d){
     var a=ACT_12[d];
-    if(!a){return '<div class="row"><dt>활동량</dt><dd class="muted">12월 1일부터 가민 동기화로 채워집니다</dd></div>';}
+    if(!a){return '<div class="row"><dt>활동량</dt><dd class="muted">'+MOK+' 1일부터 가민 동기화로 채워집니다</dd></div>';}
     var parts=[];
     parts.push(a.s==null?'걸음 —':a.s.toLocaleString()+'보');
     parts.push(a.f==null?'오른 층 —':'오른 층 '+a.f+'층');
@@ -3191,7 +3213,7 @@
   }
 
   function renderTable(){
-    var tb=document.getElementById("m12SchedBody");
+    var tb=$id("m12SchedBody");
     tb.innerHTML="";
     var shown=0;
     DAYS_12.forEach(function(day){
@@ -3203,7 +3225,7 @@
       var badges="";
       if(day.key){badges+='<span class="badge key">★ LSD</span>';}
       tr.innerHTML=
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">'+MS+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
         '<td class="'+(day.key?"cell-key":"")+'">'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -3212,7 +3234,7 @@
       tr.addEventListener("click",function(){selectDay(day.d,true);});
       tb.appendChild(tr);
     });
-    document.getElementById("m12CountLine").textContent=shown+"일 표시 중 (12월 전체 31일 · 실시한 날은 가민 동기화로 채워짐)";
+    $id("m12CountLine").textContent=shown+"일 표시 중 ("+MOK+" 전체 "+NDAYS+"일 · 실시한 날은 가민 동기화로 채워짐)";
   }
 
   function renderCards(){
@@ -3225,14 +3247,14 @@
       if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
       return '<div class="slot-row"><span class="slot-label">'+label+'</span><span><span class="'+cls+'">'+esc(s.label)+'</span>'+st+'</span></div>';
     }
-    var wrap=document.getElementById("m12CardView");
+    var wrap=$id("m12CardView");
     wrap.innerHTML="";
     DAYS_12.forEach(function(day){
       if(!dayMatches(day)){return;}
       var b=document.createElement("button");
       b.type="button"; b.className="day-card"+(day.d===state.selected?" selected":"");
       b.dataset.date=day.d;
-      var head='12/'+day.d+' ('+dowFor(day.d)+')'+(day.key?' <span class="badge key">★ LSD</span>':"")+' <span class="badge '+statusCls(day)+'">'+statusText(day)+'</span>';
+      var head=MS+day.d+' ('+dowFor(day.d)+')'+(day.key?' <span class="badge key">★ LSD</span>':"")+' <span class="badge '+statusCls(day)+'">'+statusText(day)+'</span>';
       b.innerHTML='<div class="head">'+head+'</div>'+
         sumRow('아침',day.morning)+sumRow('점심',day.lunch)+sumRow('저녁',day.evening)+
         (durSum(day.d)?'<div class="slot-row"><span class="slot-label">운동 시간</span><span>'+durCell(day.d)+'</span></div>':'');
@@ -3242,7 +3264,7 @@
   }
 
   function renderCal(){
-    var grid=document.getElementById("m12CalGrid");
+    var grid=$id("m12CalGrid");
     grid.innerHTML="";
     var lead=DOW.indexOf(dowFor(1)); /* 12/1은 화요일 → 앞에 일·월 2칸 */
     for(var k=0;k<lead;k++){
@@ -3271,7 +3293,7 @@
 
   function renderDetail(){
     var day=DAYS_12[state.selected-1];
-    var box=document.getElementById("m12DayDetail");
+    var box=$id("m12DayDetail");
     if(!box||!day){return;}
     var E=esc;
     function sumLine(label,s){
@@ -3318,17 +3340,17 @@
     }
     var sum=sumLine("아침",day.morning)+sumLine("점심",day.lunch)+sumLine("저녁",day.evening)+timeRow(day.d);
     var more=moreLine("아침",day.morning,true)+moreLine("점심",day.lunch,true)+moreLine("저녁",day.evening,true);
-    box.innerHTML='<h3>12월 '+day.d+'일 ('+dowFor(day.d)+')</h3>'+(sum?'<dl>'+sum+'</dl>':'<p class="muted small" style="margin-top:8px">운동 계획 없음</p>')+moreBox(more,extra);
+    box.innerHTML='<h3>'+MOK+' '+day.d+'일 ('+dowFor(day.d)+')</h3>'+(sum?'<dl>'+sum+'</dl>':'<p class="muted small" style="margin-top:8px">운동 계획 없음</p>')+moreBox(more,extra);
   }
 
   function renderWeekly(){
-    var wrap=document.getElementById("m12WeeklyContent");
+    var wrap=$id("m12WeeklyContent");
     if(!wrap){return;}
     function rowHtml(day){
       var badges=day.key?'<span class="badge key">★ LSD</span>':"";
       var trCls=(day.d===state.selected)?' class="selected"':"";
       return '<tr data-date="'+day.d+'"'+trCls+'>'+
-        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">12/'+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
+        '<td class="date-cell'+(dowFor(day.d)==="일"?" sun":"")+'">'+MS+day.d+'<span class="dow">'+dowFor(day.d)+'</span>'+badges+(durSum(day.d)?'<div style="margin-top:3px">'+durCell(day.d)+'</div>':'')+'</td>'+
         '<td>'+cellHtml(day.morning)+'</td>'+
         '<td>'+cellHtml(day.lunch)+'</td>'+
         '<td>'+cellHtml(day.evening)+'</td>'+
@@ -3347,14 +3369,10 @@
         '<table class="schedule"><thead><tr><th>날짜</th><th>아침</th><th>점심</th><th>저녁</th><th>활동량</th><th>상태</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
     }
     function title(name,from,to){
-      return name+' · 12/'+from+'('+dowFor(from)+')'+(from===to?'':' ~ 12/'+to+'('+dowFor(to)+')');
+      return name+' · '+MS+from+'('+dowFor(from)+')'+(from===to?'':' ~ '+MS+to+'('+dowFor(to)+')');
     }
     var html="";
-    html+=block(1,6,title("1주차",1,6));
-    html+=block(7,13,title("2주차",7,13));
-    html+=block(14,20,title("3주차",14,20));
-    html+=block(21,27,title("4주차",21,27));
-    html+=block(28,31,title("5주차",28,31));
+    WEEKS.forEach(function(w,i){html+=block(w.from,w.to,title((i+1)+"주차",w.from,w.to));});
     wrap.innerHTML=html;
   }
 
@@ -3363,40 +3381,40 @@
     state.selected=d;
     renderAll();
     if(fromClick){
-      document.querySelectorAll("#month-12 [data-date='"+d+"'].selected").forEach(function(el){
+      PANEL.querySelectorAll("[data-date='"+d+"'].selected").forEach(function(el){
         el.scrollIntoView({block:"nearest",behavior:"smooth"});
       });
     }
   }
 
-  document.getElementById("m12KindFilters").addEventListener("click",function(e){
+  $id("m12KindFilters").addEventListener("click",function(e){
     var btn=e.target.closest("button[data-kind]"); if(!btn){return;}
     state.kind=btn.dataset.kind;
     this.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b===btn));});
     renderAll();
   });
-  document.getElementById("m12WeekFilters").addEventListener("click",function(e){
+  $id("m12WeekFilters").addEventListener("click",function(e){
     var btn=e.target.closest("button[data-week]"); if(!btn){return;}
     state.week=btn.dataset.week;
     this.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b===btn));});
     renderAll();
   });
-  var vt=document.getElementById("m12ViewTable"), vc=document.getElementById("m12ViewCal"), vw=document.getElementById("m12ViewWeekly");
+  var vt=$id("m12ViewTable"), vc=$id("m12ViewCal"), vw=$id("m12ViewWeekly");
   function setView(v){
     state.view=v;
     vt.setAttribute("aria-pressed",String(v==="table"));
     vc.setAttribute("aria-pressed",String(v==="cal"));
     vw.setAttribute("aria-pressed",String(v==="weekly"));
-    document.getElementById("m12TableView").hidden=v!=="table";
-    document.getElementById("m12CardView").hidden=v!=="table";
-    document.getElementById("m12CalView").hidden=v!=="cal";
-    document.getElementById("m12WeeklyView").hidden=v!=="weekly";
-    if(window.matchMedia("(max-width: 760px)").matches){document.getElementById("m12TableView").hidden=true;}
+    $id("m12TableView").hidden=v!=="table";
+    $id("m12CardView").hidden=v!=="table";
+    $id("m12CalView").hidden=v!=="cal";
+    $id("m12WeeklyView").hidden=v!=="weekly";
+    if(window.matchMedia("(max-width: 760px)").matches){$id("m12TableView").hidden=true;}
   }
   vt.addEventListener("click",function(){setView("table");});
   vc.addEventListener("click",function(){setView("cal");});
   vw.addEventListener("click",function(){setView("weekly");});
-  document.getElementById("m12WeeklyContent").addEventListener("click",function(e){
+  $id("m12WeeklyContent").addEventListener("click",function(e){
     var tr=e.target.closest("tr[data-date]");
     if(!tr){return;}
     selectDay(parseInt(tr.dataset.date,10),true);
@@ -3404,80 +3422,8 @@
 
   renderAll();
   setView("table");
-})(); } catch(e){ if(window.dashError){window.dashError("12월", e);} if(window.console){console.error(e);} } })();
+})(); } catch(e){ if(window.dashError){window.dashError(KEY.slice(5,7).replace(/^0/,"")+"월", e);} if(window.console){console.error(e);} } };
 
-/* ---- 월 전환 탭 ---- */
-(function(){
-  var tabs={};
-  [["12","tabMonth12","month-12"],["11","tabMonth11","month-11"],["10","tabMonth10","month-10"]].forEach(function(t){
-    var b=document.getElementById(t[1]), p=document.getElementById(t[2]);
-    if(b&&p){tabs[t[0]]={b:b,p:p};}
-  });
-  var ORDER=["12","11","10"].filter(function(m){return !!tabs[m];});
-  if(ORDER.length<2){return;}
-  /* ---- 상단 운동 시간 바 (탭에 따라 11월 / 12월 요약) ---- */
-  function pad2(n){return (n<10?"0":"")+n;}
-  function durHMS(s){var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return h+":"+pad2(m)+":"+pad2(x);}
-  function durKo(s){
-    if(!s){return "0분";}
-    var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60,o=[];
-    if(h){o.push(h+"시간");}
-    o.push(m+"분"); o.push(x+"초");
-    return o.join(" ");
-  }
-  function renderDurbar(m){
-    var bar=document.getElementById("durbar");
-    if(!bar){return;}
-    var main=document.getElementById("dbMain"), parts=document.getElementById("dbParts");
-    var src=document.getElementById("dbSrc"), ref=document.getElementById("dbRef");
-    var nov=window.NOV_DUR, dec=window.DUR12_TOT;
-    if(m==="11"&&nov){
-      bar.hidden=false;
-      main.textContent="11월 운동 "+durKo(nov.run+nov.w+nov.b);
-      parts.textContent="";
-      [["러닝",nov.run],["웨이트",nov.w],["자전거",nov.b]].forEach(function(p){
-        var s=document.createElement("span"); s.textContent=p[0]+" "+durHMS(p[1]); parts.appendChild(s);
-      });
-      src.textContent="가민 활동 기록 · 11/1~30";
-      ref.hidden=true; ref.textContent="";
-    }else if(m==="12"&&dec){
-      var tot=dec.run+dec.w+dec.b, list=[["러닝",dec.run],["웨이트",dec.w],["자전거",dec.b]].filter(function(p){return p[1]>0;});
-      bar.hidden=false;
-      main.textContent="12월 운동 "+durHMS(tot);
-      parts.textContent=tot?("("+list.map(function(p){return p[0]+" "+durHMS(p[1]);}).join(" · ")+")"):"(아직 기록 없음)";
-      src.textContent="가민 활동 기록 · 12월 누적";
-      if(nov){
-        ref.hidden=false; ref.textContent="";
-        var r1=document.createElement("span"); r1.textContent="11월 확정: 총 "+durHMS(nov.run+nov.w+nov.b);
-        var r2=document.createElement("span"); r2.textContent="· 러닝 "+durHMS(nov.run);
-        ref.appendChild(r1); ref.appendChild(r2);
-      }else{ref.hidden=true; ref.textContent="";}
-    }else{
-      bar.hidden=true;
-    }
-  }
-  function show(m){
-    ORDER.forEach(function(k){
-      var on=(k===m);
-      tabs[k].p.hidden=!on;
-      tabs[k].b.setAttribute("aria-pressed",String(on));
-    });
-    renderDurbar(m);
-    document.title="운동 대시보드 — 2026년 "+m+"월";
-  }
-  ORDER.forEach(function(k){
-    tabs[k].b.addEventListener("click",function(){show(k);window.scrollTo(0,0);});
-  });
-  /* 기본 탭 — 2026년 12월 1일부터는 12월 탭이 먼저 열린다 */
-  var now=new Date();
-  var defMonth=(now.getFullYear()>2026||(now.getFullYear()===2026&&now.getMonth()>=11))?"12":"11";
-  if(!tabs[defMonth]){defMonth=ORDER[0];}
-  var hash=String(location.hash||"").toLowerCase();
-  if(hash==="#december"||hash==="#12"){defMonth="12";}
-  else if(hash==="#november"||hash==="#11"){defMonth="11";}
-  else if(hash==="#october"||hash==="#10"){defMonth="10";}
-  show(defMonth);
-})();
 </script>
 
 <script>
@@ -3486,10 +3432,11 @@
    · 오늘 판단: RECOVERY_14(준비 상태·HRV) · SLEEP_LOG(수면) · 주간 부하 비율 → 그대로 / 가볍게 / 쉬기
    · 주간 부하: 최근 7일 러닝 km ÷ 그 앞 4주(28일) 주평균 km — 10·11월 탭이 RUN_LOG에 남긴 실적 + DAYS_12 실적
    · 체중 목표 경로: TARGET_FROM → TARGET_WEIGHT(TARGET_DATE) 직선과 WEIGHT_LOG 실측
-   새 달(2027-01)을 추가하면 아래 KEY·Y·MO와 화면 id 접두어(m12)를 새 달 것으로 바꾼다. */
-(function(){ try { (function(){
+   달마다 window.dashRenderJudge(KEY, PANEL)로 부른다 — 새 달이 생겨도 이 코드는 고칠 것이 없다.
+   가민 숫자 칸(RECOVERY_14의 acute·acuteSt·rhr·bb·vo2·recH·stress·status)이 있으면 함께 보여 준다 (2026-12-17). */
+window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
   "use strict";
-  var KEY="2026-12", Y=2026, MO=12, P="m12";
+  var Y=+KEY.slice(0,4), MO=+KEY.slice(5,7), P="m12", SUF=PANEL.getAttribute("data-id-suf")||"";
   var M=(window.DASH_DATA||{})[KEY]; if(!M){return;}
   var DOW=["일","월","화","수","목","금","토"];
   var DAYMS=86400000;
@@ -3502,13 +3449,14 @@
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function isoDate(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
   /* "12/14" 같은 월/일 → 날짜. 10~12월은 2026년, 1~9월은 2027년으로 본다 (대시보드 기간 2026.10~2027.9) */
-  function mdDate(s){var p=String(s).split("/");var m=+p[0],d=+p[1];return new Date(m>=10?2026:2027,m-1,d);}
+  function mdDate(s){var p=String(s).split("/");var m=+p[0],d=+p[1];return new Date((m-MO>6)?Y-1:((MO-m>6)?Y+1:Y),m-1,d);}
   function hm(min){min=Math.round(min);return Math.floor(min/60)+"시간 "+(min%60)+"분";}
-  function el(id){return document.getElementById(id);}
+  function el(id){return PANEL.querySelector('[id="'+id+SUF+'"]');}
+  var DAYS=M.DAYS||M["DAYS_"+MO]||M.DAYS_12||[], TX=M.TEXT||{};
 
   /* ---- 러닝 실적 모으기 (12월분 추가) ---- */
   var L=window.RUN_LOG=window.RUN_LOG||{};
-  (M.DAYS_12||[]).forEach(function(day){
+  DAYS.forEach(function(day){
     var km=0;
     ["morning","lunch","evening"].forEach(function(k){var x=day[k];if(x&&x.kind==="run"&&x.done&&typeof x.km==="number"){km+=x.km;}});
     if(km>0){L[KEY+"-"+pad(day.d)]=Math.round(km*100)/100;}
@@ -3541,6 +3489,12 @@
     else if(LV.k==="ok"){msg="늘리는 속도가 적당하다. 다음 7일 상한은 약 "+cap+"km.";}
     else {msg="최근 거리가 평소보다 적다. 다시 늘릴 때는 한 주에 "+cap+"km를 넘기지 않는 편이 안전하다.";}
     html+='<p class="small muted" style="margin:6px 0 0">'+msg+'</p>';
+    (function(){ /* 가민 단기 부하(RECOVERY_14.acute) 흐름 — 숫자 칸이 있을 때만 */
+      var A=(M.RECOVERY_14||[]).filter(function(o){return typeof o.acute==="number";});
+      if(A.length<2){return;}
+      var last=A[A.length-1], first=A[0];
+      html+='<p class="small" style="margin:6px 0 0">가민 단기 부하 <b>'+last.acute+'</b>'+(last.acuteSt?' ('+esc(last.acuteSt)+')':'')+' · '+esc(first.d)+' '+first.acute+' → '+esc(last.d)+' '+last.acute+' <span class="muted">(가민이 계산한 7일 운동 부하 합, 러닝 외 운동 포함)</span></p>';
+    })();
     /* 최근 8주(월~일) 막대 */
     var mon=addDays(today,-((today.getDay()+6)%7));
     var weeks=[];
@@ -3591,12 +3545,18 @@
       sig.push({k:sleepShort?"warn":"ok",t:"수면 <b>"+hm(sl.min)+"</b> · 점수 "+sl.score+" · 필요량 대비 "+(diff>=0?"+":"−")+Math.abs(diff)+"분"});
     } else { sig.push({k:"warn",t:"수면 기록 없음 (SLEEP_LOG에 "+esc(rec.d)+" 줄이 없다)"}); }
     sig.push({k:LV.k==="bad"?"bad":LV.k==="warn"?"warn":"ok",t:"주간 러닝 부하 <b>"+(ratio==null?"–":ratio.toFixed(2))+"</b> ("+LV.t+")"});
+    /* 가민 숫자 칸 — 안정시 심박이 평소보다 5 이상 높거나 단기 부하가 '높음'이면 '가볍게' 쪽으로 */
+    function avgOf(f){var a=R.filter(function(o){return o!==rec&&typeof o[f]==="number";}).map(function(o){return o[f];});return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+    var rhrBase=avgOf("rhr"), rhrHigh=typeof rec.rhr==="number"&&rhrBase!=null&&rec.rhr>=rhrBase+5;
+    if(typeof rec.rhr==="number"){sig.push({k:rhrHigh?"warn":"ok",t:"안정시 심박 <b>"+rec.rhr+"bpm</b>"+(rhrBase!=null?" (앞 평균 "+r1(rhrBase)+")":"")+(rhrHigh?" — 평소보다 높음":"")});}
+    var acuteHigh=/높음|과부하/.test(String(rec.acuteSt||""));
+    if(typeof rec.acute==="number"){sig.push({k:acuteHigh?"warn":"ok",t:"가민 단기 부하 <b>"+rec.acute+"</b>"+(rec.acuteSt?" ("+esc(rec.acuteSt)+")":"")});}
     var v;
     if(rd<25||(rd<50&&sleepShort)){v={k:"rest",t:"쉬기",s:"러닝·하체 웨이트는 쉬고 걷기·모빌리티만"};}
-    else if(rd<50||hrvLow||sleepShort||LV.k==="bad"){v={k:"easy",t:"가볍게",s:"강도 훈련은 존2 이지로, 거리는 2/3 정도로"};}
+    else if(rd<50||hrvLow||sleepShort||LV.k==="bad"||rhrHigh||acuteHigh){v={k:"easy",t:"가볍게",s:"강도 훈련은 존2 이지로, 거리는 2/3 정도로"};}
     else {v={k:"go",t:"그대로",s:"계획대로 진행 · 이지·LSD는 심박 143 이하"};}
     /* 다음 계획 — 기준일부터 아직 하지 않은(완료·미실시 표시 없는) 러닝·웨이트 */
-    var plan=null, D=M.DAYS_12||[];
+    var plan=null, D=DAYS;
     for(var d=DD; d<=D.length && !plan; d++){
       var day=D[d-1], items=[];
       [["morning","아침"],["lunch","점심"],["evening","저녁"]].forEach(function(p){
@@ -3606,14 +3566,23 @@
     }
     var html='<h3>오늘 판단 <span class="muted" style="font-weight:600">— '+esc(rec.d)+' 가민 값 기준</span></h3>';
     html+='<div class="judge-verdict"><span class="jv '+v.k+'">'+v.t+'</span><span class="jv-sub">'+v.s+'</span></div>';
+    var gm=[];
+    if(rec.status){gm.push(["트레이닝 상태",esc(rec.status)]);}
+    if(typeof rec.acute==="number"){gm.push(["단기 부하",rec.acute+(rec.acuteSt?" <small>"+esc(rec.acuteSt)+"</small>":"")]);}
+    if(typeof rec.rhr==="number"){gm.push(["안정시 심박",rec.rhr+"<small>bpm</small>"]);}
+    if(typeof rec.bb==="number"){gm.push(["바디 배터리",String(rec.bb)]);}
+    if(typeof rec.recH==="number"){gm.push(["회복 시간",rec.recH+"<small>h</small>"]);}
+    if(typeof rec.stress==="number"){gm.push(["스트레스",String(rec.stress)]);}
+    if(typeof rec.vo2==="number"){gm.push(["VO₂ Max",String(rec.vo2)]);}
     html+='<ul class="sig">'+sig.map(function(o){return '<li class="'+o.k+'"><span class="ic" aria-hidden="true">'+(o.k==="ok"?"✓":o.k==="warn"?"!":"✗")+'</span><span>'+o.t+'</span></li>';}).join("")+'</ul>';
+    if(gm.length){html+='<div class="gnum" aria-label="가민 숫자">'+gm.map(function(g){return '<div><span>'+g[0]+'</span><b>'+g[1]+'</b></div>';}).join("")+'</div>';}
     if(plan){
       var pd=new Date(Y,MO-1,plan.d);
       html+='<div class="judge-plan"><b>다음 계획 · '+mdw(pd)+'</b> — '+esc(plan.items.join(" · "))+'</div>';
     } else {
       html+='<div class="judge-plan">이번 달 남은 계획 없음</div>';
     }
-    html+='<p class="tiny-muted">준비 상태 50 미만, HRV가 앞 13일 평균보다 8% 넘게 낮음, 수면 점수 60 미만이거나 필요량보다 1시간 넘게 부족, 주간 부하 1.5배 초과 중 하나라도 있으면 \u0027가볍게\u0027. 준비 상태 25 미만이거나 50 미만에 수면 부족이 겹치면 \u0027쉬기\u0027. 다음 계획이 내일이면 내일 아침 가민 준비 상태를 한 번 더 보고 50 아래면 한 단계 낮춘다.'+(M.TEXT&&M.TEXT.m12TrendAsOf?" · "+esc(M.TEXT.m12TrendAsOf.replace(/<[^>]*>/g,"")):"")+'</p>';
+    html+='<p class="tiny-muted">준비 상태 50 미만, HRV가 앞 13일 평균보다 8% 넘게 낮음, 안정시 심박이 앞 평균보다 5 이상 높음, 가민 단기 부하 \u0027높음\u0027, 수면 점수 60 미만이거나 필요량보다 1시간 넘게 부족, 주간 부하 1.5배 초과 중 하나라도 있으면 \u0027가볍게\u0027. 준비 상태 25 미만이거나 50 미만에 수면 부족이 겹치면 \u0027쉬기\u0027. 다음 계획이 내일이면 내일 아침 가민 준비 상태를 한 번 더 보고 50 아래면 한 단계 낮춘다.'+((TX.m12TrendAsOf||TX.trendAsOf)?" · "+esc(String(TX.m12TrendAsOf||TX.trendAsOf).replace(/<[^>]*>/g,"")):"")+'</p>';
     box.innerHTML=html;
   })();
 
@@ -3656,7 +3625,152 @@
     html+='<p class="tiny-muted">초록 = 가민 체중 실측(WEIGHT_LOG), 주황 점선 = 목표 경로(TARGET_FROM → TARGET_WEIGHT · TARGET_DATE). 체중을 새로 재면 자동으로 따라온다.</p>';
     box.innerHTML=html;
   })();
-})(); } catch(e){ if(window.dashError){window.dashError("오늘 판단·주간 부하", e);} if(window.console){console.error(e);} } })();
+})(); } catch(e){ if(window.dashError){window.dashError("오늘 판단·주간 부하", e);} if(window.console){console.error(e);} } };
+</script>
+<script>
+/* ===== 월 탭 관리 (2026-12-17) — 새 달은 data/YYYY-MM.js 파일만 올리면 탭이 생긴다 =====
+   · 2027-01부터 (오늘 기준 다음 달까지) data/YYYY-MM.js를 차례로 찾아 읽는다. 파일이 없으면 그 달은 건너뛴다.
+   · 새 달 화면은 12월 화면 틀을 복사해 만든다 (id 끝에 "__YYYYMM"). 12월에만 있던 참고 글(주간 루틴·트레드밀·웨이트 등)은
+     그 달 TEXT에 refPattern·refTread·refAb·refMob·refBase·refRule 이 있을 때만 보이고, 없으면 숨긴다.
+   · 기본으로 여는 탭: 오늘 날짜가 속한 달 중 가장 최근 달. 주소 끝 #2027-01 처럼 달을 지정할 수 있다. */
+(function(){ try {
+  var box=document.querySelector(".month-tabs");
+  var tabs={}, LABEL={}, picked=false, now=new Date();
+  function pad(n){return (n<10?"0":"")+n;}
+  function lab(k){return (+k.slice(0,4))+"년 "+(+k.slice(5,7))+"월";}
+  function startOf(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,1);}
+  function order(){return Object.keys(tabs).sort().reverse();}
+  [["2026-12","tabMonth12","month-12"],["2026-11","tabMonth11","month-11"],["2026-10","tabMonth10","month-10"]].forEach(function(t){
+    var b=document.getElementById(t[1]), p=document.getElementById(t[2]);
+    if(b&&p){tabs[t[0]]={b:b,p:p};}
+  });
+  /* 12월 화면 틀을 그리기 전에 복사해 둔다 → 새 달 화면의 원본 */
+  var dec=tabs["2026-12"]&&tabs["2026-12"].p, TPL=dec?dec.cloneNode(true):null;
+  if(dec){
+    dec.setAttribute("data-id-suf","");
+    window.dashRenderMonth("2026-12",dec);
+    window.dashRenderJudge("2026-12",dec);
+  }
+
+  /* ---- 상단 운동 시간 바 ---- */
+  function durHMS(s){var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return h+":"+pad(m)+":"+pad(x);}
+  function durKo(s){if(!s){return "0분";}var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60,o=[];if(h){o.push(h+"시간");}o.push(m+"분");o.push(x+"초");return o.join(" ");}
+  function totOf(k){ if(k==="2026-11"){return window.NOV_DUR||null;} return (window.DUR_TOT||{})[k]||null; }
+  function prevKey(k){var y=+k.slice(0,4),m=+k.slice(5,7)-1; if(m<1){m=12;y--;} return y+"-"+pad(m);}
+  function renderDurbar(k){
+    var bar=document.getElementById("durbar"); if(!bar){return;}
+    var main=document.getElementById("dbMain"), parts=document.getElementById("dbParts");
+    var src=document.getElementById("dbSrc"), ref=document.getElementById("dbRef");
+    var t=totOf(k), mo=(+k.slice(5,7))+"월";
+    if(!t){bar.hidden=true;return;}
+    bar.hidden=false;
+    if(k==="2026-11"){
+      main.textContent="11월 운동 "+durKo(t.run+t.w+t.b);
+      parts.textContent="";
+      [["러닝",t.run],["웨이트",t.w],["자전거",t.b]].forEach(function(p){var s=document.createElement("span");s.textContent=p[0]+" "+durHMS(p[1]);parts.appendChild(s);});
+      src.textContent="가민 활동 기록 · 11/1~30";
+      ref.hidden=true; ref.textContent=""; return;
+    }
+    var tot=t.run+t.w+t.b, list=[["러닝",t.run],["웨이트",t.w],["자전거",t.b]].filter(function(p){return p[1]>0;});
+    main.textContent=mo+" 운동 "+durHMS(tot);
+    parts.textContent=tot?("("+list.map(function(p){return p[0]+" "+durHMS(p[1]);}).join(" · ")+")"):"(아직 기록 없음)";
+    src.textContent="가민 활동 기록 · "+mo+" 누적";
+    var pk=prevKey(k), pt=totOf(pk);
+    if(pt){
+      ref.hidden=false; ref.textContent="";
+      var r1=document.createElement("span"); r1.textContent=(+pk.slice(5,7))+"월"+(k==="2026-12"?" 확정":"")+": 총 "+durHMS(pt.run+pt.w+pt.b);
+      var r2=document.createElement("span"); r2.textContent="· 러닝 "+durHMS(pt.run);
+      ref.appendChild(r1); ref.appendChild(r2);
+    }else{ref.hidden=true; ref.textContent="";}
+  }
+  var cur=null;
+  function show(k){
+    cur=k;
+    order().forEach(function(x){var on=(x===k); tabs[x].p.hidden=!on; tabs[x].b.setAttribute("aria-pressed",String(on));});
+    renderDurbar(k);
+    document.title="운동 대시보드 — "+lab(k);
+  }
+  function bind(k){ tabs[k].b.addEventListener("click",function(){picked=true;show(k);window.scrollTo(0,0);}); }
+  order().forEach(bind);
+
+  /* ---- 기본 탭 ---- */
+  var HASH={"#december":"2026-12","#12":"2026-12","#november":"2026-11","#11":"2026-11","#october":"2026-10","#10":"2026-10"};
+  var hash=String(location.hash||"").toLowerCase(), hashKey=HASH[hash]||null;
+  var hm=/^#(\d{4})-?(\d{2})$/.exec(hash); if(hm){hashKey=hm[1]+"-"+hm[2];}
+  function bestKey(){
+    if(hashKey&&tabs[hashKey]){return hashKey;}
+    var o=order(); for(var i=0;i<o.length;i++){if(startOf(o[i])<=now){return o[i];}}
+    return o[o.length-1];
+  }
+  show(bestKey());
+
+  /* ---- 새 달 화면 만들기 ---- */
+  function norm(T){var o={},k;T=T||{};for(k in T){o[k]=T[k];}for(k in T){var c=k.charAt(0).toUpperCase()+k.slice(1);if(!/^[mg]12/.test(k)&&o["m12"+c]==null){o["m12"+c]=T[k];}}return o;}
+  function prep(KEY,M){
+    var Y=+KEY.slice(0,4), MO=+KEY.slice(5,7), N=new Date(Y,MO,0).getDate(), DOW="일월화수목금토";
+    var suf="__"+KEY.replace("-",""), T=norm(M.TEXT), p=TPL.cloneNode(true);
+    p.id="month-"+KEY; p.hidden=true; p.setAttribute("data-id-suf",suf);
+    Array.prototype.forEach.call(p.querySelectorAll("[id]"),function(el){el.id=el.id+suf;});
+    ["aria-labelledby","aria-describedby","aria-controls","for"].forEach(function(a){
+      Array.prototype.forEach.call(p.querySelectorAll("["+a+"]"),function(el){el.setAttribute(a,el.getAttribute(a).split(/\s+/).map(function(t){return t+suf;}).join(" "));});
+    });
+    function q(sel){return p.querySelector(sel);}
+    function sec(h){var e=q('[id="m12'+h+'H'+suf+'"]');return e?e.closest("section"):null;}
+    var h1=q("header h1"); if(h1){h1.textContent=lab(KEY)+" 운동 계획";}
+    var sub=q("header p.sub:not([data-text])");
+    if(sub){sub.innerHTML=T.m12HeadSub||("<b>"+MO+"월 1일("+DOW.charAt(new Date(Y,MO-1,1).getDay())+")~"+MO+"월 "+N+"일("+DOW.charAt(new Date(Y,MO-1,N).getDay())+") "+N+"일</b>");}
+    var cmpH=q('[id="m12CmpH'+suf+'"]');
+    if(cmpH){cmpH.textContent="최근 석 달 핵심 지표"; var nt=cmpH.parentNode.querySelector(".note"); if(nt){nt.innerHTML=T.m12CmpNote||"";}}
+    ["Pattern","Tread","Ab","Mob","Base","Rule"].forEach(function(h){
+      var s=sec(h); if(!s){return;}
+      var html=T["m12Ref"+h];
+      if(!html){s.parentNode.removeChild(s);return;}
+      var hd=s.querySelector("h2"); while(s.lastChild&&s.lastChild!==hd){s.removeChild(s.lastChild);}
+      if(T["m12Ref"+h+"Title"]){hd.textContent=T["m12Ref"+h+"Title"];}
+      var d=document.createElement("div"); d.innerHTML=html; s.appendChild(d);
+    });
+    var miss=q(".achieve p.missed"); if(miss){ if(T.m12AchieveNote){miss.innerHTML=T.m12AchieveNote;} else {miss.parentNode.removeChild(miss);} }
+    if(T.m12KpiBikeLabel){var bl=q('[id="m12KpiBike'+suf+'"]'); bl=bl&&bl.closest(".kpi"); bl=bl&&bl.querySelector(".label"); if(bl){bl.innerHTML=T.m12KpiBikeLabel;}}
+    /* 남은 "12월" 글자를 그 달로 바꾼다 */
+    function fix(t){return t.replace(/2026년 12월/g,lab(KEY)).replace(/12월/g,MO+"월");}
+    var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null), n;
+    while((n=w.nextNode())){ if(n.data.indexOf("12월")>=0){n.data=fix(n.data);} }
+    Array.prototype.forEach.call(p.querySelectorAll("[aria-label],[title]"),function(el){
+      ["aria-label","title"].forEach(function(a){var v=el.getAttribute(a); if(v&&v.indexOf("12월")>=0){el.setAttribute(a,fix(v));}});
+    });
+    return p;
+  }
+  function addMonth(KEY){
+    if(tabs[KEY]||!TPL){return;}
+    var M=(window.DASH_DATA||{})[KEY]; if(!M){return;}
+    var p=prep(KEY,M);
+    var newer=order().filter(function(k){return k<KEY;})[0]; /* KEY보다 이른 달 중 가장 최근 달 — 그 앞에 넣는다 */
+    var before=newer?tabs[newer].p:null;
+    if(before){before.parentNode.insertBefore(p,before);} else if(dec){dec.parentNode.insertBefore(p,dec);}
+    var b=document.createElement("button");
+    b.type="button"; b.className="month-tab"; b.id="tabMonth"+KEY.replace("-",""); b.setAttribute("data-month",KEY); b.setAttribute("aria-pressed","false"); b.textContent=lab(KEY);
+    var bb=newer?tabs[newer].b:null; if(bb){box.insertBefore(b,bb);} else {box.insertBefore(b,box.firstChild);}
+    tabs[KEY]={b:b,p:p}; bind(KEY);
+    window.dashRenderMonth(KEY,p);
+    window.dashRenderJudge(KEY,p);
+    if(window.dashFoldRefs){window.dashFoldRefs(p);}
+    if(!picked){show(bestKey());} else {show(cur);}
+  }
+  window.dashAddMonth=addMonth;
+
+  /* ---- data/2027-01.js부터 (다음 달까지) 찾아 읽기 ---- */
+  var lastY=now.getFullYear(), lastM=now.getMonth()+2; if(lastM>12){lastM=1;lastY++;}
+  var keys=[], y=2027, m=1; while(y<lastY||(y===lastY&&m<=lastM)){ keys.push(y+"-"+pad(m)); m++; if(m>12){m=1;y++;} }
+  if(hashKey&&keys.indexOf(hashKey)<0&&hashKey>"2026-12"){keys.push(hashKey);}
+  keys.forEach(function(k){
+    if((window.DASH_DATA||{})[k]){addMonth(k);return;}
+    var sc=document.createElement("script");
+    sc.src="data/"+k+".js";
+    sc.onload=function(){ try{addMonth(k);}catch(e){if(window.dashError){window.dashError(lab(k),e);}} };
+    sc.onerror=function(){ /* 아직 그 달 파일이 없다 — 그냥 넘어간다 */ };
+    document.head.appendChild(sc);
+  });
+} catch(e){ if(window.dashError){window.dashError("월 탭", e);} if(window.console){console.error(e);} } })();
 </script>
 
 <script>
@@ -3711,21 +3825,25 @@
       el.classList.toggle("open");
       el.title=el.classList.contains("open")?"누르면 줄이기":"누르면 전체 보기";
     });
+    window.dashFoldRefs=function(root){ /* 새 달 탭(id 끝 __YYYYMM)도 같은 방식으로 접는다 */
     ["m12PatternH","m12TreadH","m12AbH","m12MobH","m12BaseH","m12RuleH","abH","mobH","baseH","ruleH","oRefH"].forEach(function(id){
-      var h=document.getElementById(id); if(!h){return;}
-      var sec=h.closest("section"); if(!sec){return;}
+      Array.prototype.forEach.call(root.querySelectorAll('[id="'+id+'"],[id^="'+id+'__"]'),function(h){
+      var sec=h.closest("section"); if(!sec||sec.classList.contains("fold")){return;}
       sec.classList.add("fold","folded");
       h.setAttribute("role","button"); h.setAttribute("tabindex","0"); h.setAttribute("aria-expanded","false");
       function tog(){ var open=sec.classList.toggle("folded")===false; h.setAttribute("aria-expanded",String(open)); }
       h.addEventListener("click",tog);
       h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();} });
+      });
     });
-    Array.prototype.forEach.call(document.querySelectorAll(".month-panel > footer"),function(f){
+    Array.prototype.forEach.call(root.querySelectorAll(".month-panel > footer"+(root.classList&&root.classList.contains("month-panel")?",:scope > footer":"")),function(f){
       if(f.querySelector("details.foot-more")||!(f.textContent||"").trim()){return;}
       var d=document.createElement("details"); d.className="chg foot-more";
       var sm=document.createElement("summary"); sm.textContent="기록 메모 보기"; d.appendChild(sm);
       while(f.firstChild){d.appendChild(f.firstChild);} f.appendChild(d);
     });
+    };
+    window.dashFoldRefs(document);
     var wrap=document.body;
     stripIds(wrap); clampAll(wrap);
     var pending=false;

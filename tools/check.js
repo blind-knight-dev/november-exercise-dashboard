@@ -26,21 +26,22 @@ notes.push("index.html 스크립트 " + n + "개 문법 확인");
 
 /* 2) 데이터 파일 */
 var dataDir = path.join(root, "data");
-var files = fs.existsSync(dataDir) ? fs.readdirSync(dataDir).filter(function (f) { return /^\d{4}-\d{2}\.js$/.test(f); }).sort() : [];
-if (!files.length) { bad("data 폴더에 YYYY-MM.js 데이터 파일이 없다"); }
+var allFiles = fs.existsSync(dataDir) ? fs.readdirSync(dataDir) : [];
+var files = allFiles.filter(function (f) { return /^(template-)?\d{4}-\d{2}\.js$/.test(f); }).sort();
+if (!allFiles.some(function (f) { return /^\d{4}-\d{2}\.js$/.test(f); })) { bad("data 폴더에 YYYY-MM.js 데이터 파일이 없다"); }
 srcs.filter(function (s) { return /^data\//.test(s); }).forEach(function (s) {
   if (!fs.existsSync(path.join(root, s))) { bad("index.html이 불러오는 " + s + " 파일이 없다"); }
 });
 var allText = {};
 files.forEach(function (f) {
-  var key = f.replace(/\.js$/, ""), y = +key.slice(0, 4), mo = +key.slice(5, 7);
+  var key = f.replace(/\.js$/, "").replace(/^template-/, ""), y = +key.slice(0, 4), mo = +key.slice(5, 7);
   var daysInMonth = new Date(y, mo, 0).getDate();
   var sandbox = { window: {}, console: console };
   try { vm.runInNewContext(fs.readFileSync(path.join(dataDir, f), "utf8"), sandbox, { filename: "data/" + f }); }
   catch (e) { bad("data/" + f + " 읽기 오류: " + e.message + " — 쉼표·따옴표·괄호를 먼저 확인"); return; }
   var D = sandbox.window.DASH_DATA && sandbox.window.DASH_DATA[key];
   if (!D) { bad("data/" + f + " 에 window.DASH_DATA[\"" + key + "\"]가 없다"); return; }
-  var daysKey = Object.keys(D).filter(function (k) { return /^DAYS_\d+$/.test(k); })[0];
+  var daysKey = D.DAYS ? "DAYS" : Object.keys(D).filter(function (k) { return /^DAYS_\d+$/.test(k); })[0];
   var DAYS = daysKey && D[daysKey];
   if (!Array.isArray(DAYS)) { bad(f + ": DAYS_ 배열이 없다"); return; }
   if (DAYS.length !== daysInMonth) { bad(f + ": " + daysKey + "는 " + daysInMonth + "일이어야 하는데 " + DAYS.length + "일이다"); }
@@ -52,6 +53,7 @@ files.forEach(function (f) {
       if (!s) { return; }
       if (s.done && s.missed) { bad(f + ": " + mo + "/" + day.d + " " + k + " 에 done과 missed가 함께 있다"); }
       if (s.kind === "run" && s.done && !(typeof s.km === "number" && s.km > 0)) { bad(f + ": " + mo + "/" + day.d + " 실시한 러닝에 km 숫자가 없다"); }
+      if (s.load != null && !(typeof s.load === "number" && s.load >= 0)) { bad(f + ": " + mo + "/" + day.d + " load(운동 부하)는 숫자여야 한다: " + s.load); }
       if (s.hr != null && !(typeof s.hr === "number" && s.hr > 60 && s.hr < 220)) { bad(f + ": " + mo + "/" + day.d + " hr 값이 이상하다: " + s.hr); }
     });
   });
@@ -64,8 +66,8 @@ files.forEach(function (f) {
       allText[k] = true;
     });
   }
-  if (D.DUR12 || D.DUR) {
-    var DUR = D.DUR12 || D.DUR;
+  if (D.DUR12 || D.DUR || D["DUR" + mo]) {
+    var DUR = D.DUR || D["DUR" + mo] || D.DUR12;
     Object.keys(DUR).forEach(function (k) { if (+k < 1 || +k > daysInMonth) { bad(f + ": 운동 시간 표에 없는 날짜 " + k); } });
   }
   if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
@@ -73,11 +75,15 @@ files.forEach(function (f) {
   if (D.TARGET_WEIGHT != null && typeof D.TARGET_WEIGHT !== "number") { bad(f + ": TARGET_WEIGHT는 숫자 또는 null"); }
   if (D.TARGET_DATE != null && !/^\d{4}-\d{2}-\d{2}$/.test(D.TARGET_DATE)) { bad(f + ": TARGET_DATE는 2027-06-30 같은 YYYY-MM-DD 형식"); }
   if (D.TARGET_FROM != null && !(D.TARGET_FROM && /^\d{1,2}\/\d{1,2}$/.test(D.TARGET_FROM.d) && typeof D.TARGET_FROM.kg === "number")) { bad(f + ": TARGET_FROM은 {d:\"12/14\",kg:85.0} 형식"); }
-  if (Array.isArray(D.RECOVERY_14)) { D.RECOVERY_14.forEach(function (r) { if (!(typeof r.ready === "number" && typeof r.hrv === "number")) { bad(f + ": RECOVERY_14 " + r.d + " 의 ready·hrv는 숫자여야 한다 (오늘 판단 카드가 쓴다)"); } }); }
+  if (Array.isArray(D.RECOVERY_14)) { D.RECOVERY_14.forEach(function (r) { if (!(typeof r.ready === "number" && typeof r.hrv === "number")) { bad(f + ": RECOVERY_14 " + r.d + " 의 ready·hrv는 숫자여야 한다 (오늘 판단 카드가 쓴다)"); }
+    ["acute", "rhr", "bb", "vo2", "recH", "stress"].forEach(function (k) { if (r[k] != null && typeof r[k] !== "number") { bad(f + ": RECOVERY_14 " + r.d + " 의 " + k + "는 숫자여야 한다 (따옴표 없이)"); } });
+    ["status", "acuteSt"].forEach(function (k) { if (r[k] != null && typeof r[k] !== "string") { bad(f + ": RECOVERY_14 " + r.d + " 의 " + k + "는 글이어야 한다"); } });
+  }); }
   notes.push("data/" + f + " 확인 (" + DAYS.length + "일 · 기록 기준 " + mo + "/" + D.DATA_DAY + ")");
 });
 
-/* 3) 글 칸 이름 */
+/* 3) 글 칸 이름 — 12월 화면 틀의 칸은 데이터 파일 중 하나(12월 파일)에 있으면 된다. 새 달 파일은 짧은 이름(today 등)도 쓸 수 있다 */
+Object.keys(allText).forEach(function (k) { if (!/^[mg]12/.test(k)) { var c = k.charAt(0).toUpperCase() + k.slice(1); allText["m12" + c] = true; allText["g12" + c] = true; } });
 var tre = /data-text="([^"]+)"/g, t;
 while ((t = tre.exec(html))) { if (!allText[t[1]]) { bad("index.html의 글 칸 \"" + t[1] + "\"에 들어갈 TEXT." + t[1] + " 값이 데이터 파일에 없다"); } }
 

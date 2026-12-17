@@ -6,7 +6,9 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 
 | 파일 | 내용 | 매일 고치나 |
 |---|---|---|
-| `data/2026-12.js` | 12월 데이터와 글 칸(TEXT) | 예 — 매일 20시 동기화 때 이 파일만 |
+| `data/2026-12.js` | 12월 데이터와 글 칸(TEXT) | 예 — 12월 동안 매일 동기화 때 이 파일만 |
+| `data/2027-01.js` | 1월 데이터 (아직 없음 — 아래 '새 달 추가'대로 만든다) | 예 — 1월부터는 이 파일만 |
+| `data/template-2027-01.js` | 새 달 데이터 틀 (화면에는 안 나온다) | 아니오 — 새 달 파일을 만들 때 복사 |
 | `index.html` | 화면(디자인·계산 코드), 10·11월 기록 | 아니오 — 화면을 바꿀 때만 |
 | `tools/check.js` | 점검 스크립트 | 아니오 |
 
@@ -16,6 +18,12 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
    - `SLEEP_LOG`: 가민 수면(/app/sleep)에서 그날(깨어난 날) 줄을 끝에 추가 — `{d:"12/13",score:84,min:394,need:420,bed:"00:00",wake:"06:34"}` (min·need는 분). 28줄을 넘으면 맨 앞 줄을 지운다. 수면·기상 카드와 존2 카드의 '전날 수면'이 이 값으로 계산된다.
    - 활동이 칸 이름과 다른 시간대면 슬롯에 `when:"오전"`처럼 적는다 (예: 저녁 칸에 들어간 오전 자전거).
    - 계획에 없던 러닝은 `planKm:0`으로 둔다 — 실시 횟수에만 들어가고 계획 횟수에는 안 들어간다.
+   - **숫자 칸 (2026-12-17 추가)**: 가민 값은 설명 글에만 쓰지 말고 숫자 칸에도 따로 적는다.
+     - `RECOVERY_14` 그날 줄: `status`(트레이닝 상태, 글) · `acute`(단기 부하, 숫자) · `acuteSt`(단기 부하 상태 "낮음/최적/높음") · `rhr`(안정시 심박) · `bb`(바디 배터리, 아침 값) · `vo2`(VO₂ Max) · `recH`(회복 시간, 시간) · `stress`(스트레스 평균). 모르는 값은 빼면 된다.
+       예: `{d:"12/18",sleep:88,hrv:63,ready:92,status:"운동 능력 향상",acute:150,acuteSt:"낮음",rhr:49,bb:85,vo2:43,recH:0,stress:12}`
+     - 실시한 러닝·웨이트 칸: `km` · `hr`(평균 심박) · `load`(가민 운동 부하) 숫자.
+     - 숫자는 따옴표 없이 쓴다. `node tools/check.js`가 숫자 칸에 글이 들어가면 알려 준다.
+     - 오늘 판단 카드가 이 값을 쓴다: 안정시 심박이 앞 평균보다 5 이상 높거나 단기 부하가 '높음'이면 '가볍게'로 내린다.
 2. 바뀐 문구는 같은 파일 맨 아래 `TEXT`에서 고친다. 키 이름이 화면의 칸 이름이다 (`m12Today`, `m12AchieveList` 등).
 3. `node tools/check.js`를 실행해 `✓ 점검 통과`를 확인한다. GitHub에 올리면 Actions의 "대시보드 점검"이 같은 검사를 한다.
 
@@ -26,7 +34,7 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 
 ## 오늘 판단 · 주간 부하 · 체중 목표 경로 (2026-12-17 추가)
 
-12월 탭 '이번 주 잔여 목표' 아래와 '10km 기록 · 체중' 카드에 있다. 모두 자동 계산이라 매일 고칠 것은 없고, 위 1번의 값만 평소대로 채우면 된다.
+달마다 '이번 주 잔여 목표' 아래와 '10km 기록 · 체중' 카드에 있다. 모두 자동 계산이라 매일 고칠 것은 없고, 위 1번의 값만 평소대로 채우면 된다.
 
 - **오늘 판단**: `RECOVERY_14`의 기준일(`DATA_DAY`) 줄(준비 상태·HRV)과 `SLEEP_LOG` 같은 날 줄, 주간 부하로 '그대로 / 가볍게 / 쉬기'를 고르고, `DAYS_12`에서 아직 안 한 다음 계획을 보여 준다. 그래서 `RECOVERY_14`·`SLEEP_LOG`에 그날 줄이 빠지면 판단이 하루 늦어진다.
 - **주간 부하**: 최근 7일 러닝 km ÷ 그 앞 4주 주평균 km. 0.8~1.3 적정, 1.3 초과 주의, 1.5 초과 급증. 10·11월 기록은 index.html의 각 달 블록이 `RUN_LOG`에 남기고, 12월은 `DAYS_12`의 `done:true` 러닝 `km`를 쓴다.
@@ -43,6 +51,15 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 
 데이터 파일에 문법 오류가 있으면 화면 맨 위에 빨간 안내가 뜬다(조용히 빈 화면이 되지 않는다). 점검은 오류를 알려 줄 뿐 배포를 막지는 않으므로, 빨간 안내나 Actions 실패 메일을 보면 바로 고친다.
 
-## 새 달 추가
+## 새 달 추가 (2026-12-17부터 데이터 파일만)
 
-`data/2026-12.js`를 복사해 `data/2027-01.js`로 만들고 키를 `"2027-01"`로 바꾼다. `index.html`에는 12월 탭 블록을 복사한 1월 탭과 `<script src="data/2027-01.js"></script>`를 추가한다. '오늘 판단 · 주간 부하 · 체중 목표 경로' 스크립트는 맨 위 `KEY`·`Y`·`MO`·`P`(화면 id 접두어)를 새 달 것으로 바꿔 한 벌 더 둔다 — 12월 실적은 그대로 `RUN_LOG`에 남아 1월 계산에 쓰인다.
+`index.html`은 고치지 않는다. 화면이 `data/2027-01.js`부터 (오늘 기준 다음 달까지) 파일을 찾아 읽고, 있으면 그 달 탭을 12월 화면 틀로 저절로 만든다.
+
+1. `data/template-2027-01.js`를 `data/2027-01.js`로 복사한다 (2월이면 `data/2027-02.js`로 복사하고 파일 안 `"2027-01"`을 `"2027-02"`로).
+2. 12월 파일에서 이어지는 값을 옮긴다: `SLEEP_LOG`·`RECOVERY_14`(최근 줄)·`WEIGHT_LOG`·`GEAR`·`TEN_K`·`TARGET_*`. `MONTH_CMP`는 11월·12월(확정)·1월(진행 중) 세 줄.
+3. 1월 계획을 `DAYS`(31일)에 넣고 `RUN_PLAN_KM`을 정한다. 새 달 파일의 이름은 `DAYS`·`DUR`·`ACT`·`ACT_LAST`(12월의 `DAYS_12`·`DUR12`·`ACT_12`·`ACT_LAST_12`와 같은 내용). 12월 이름을 그대로 써도 읽힌다.
+4. 글 칸 `TEXT`는 짧은 이름을 쓴다: `today`·`headNote`·`headSub`·`achieveList`·`achieveNote`·`miles`·`chartNote`·`bodyList`·`footer`·`trendAsOf`·`gearNote`·`kpiRunDaysFoot`·`kpiWeightFoot`·`runFoot`·`wFoot`·`bFoot`·`timeNote`·`timeRunPlan`·`cmpNote`.
+   12월에만 있던 참고 글(주간 루틴·트레드밀·웨이트·모빌리티·출발점·달리기 기준)은 `refPattern`·`refTread`·`refAb`·`refMob`·`refBase`·`refRule`에 HTML을 넣으면 보이고, 비우면 숨는다. 제목을 바꾸려면 `refBaseTitle`처럼 `Title`을 붙인다.
+5. `node tools/check.js`로 확인하고 올린다. 1월 1일 전에 올리면 1월 탭이 미리 보이고, 1월 1일부터는 1월 탭이 기본으로 열린다. 주소 끝에 `#2027-01`을 붙이면 그 달이 바로 열린다.
+
+12월 파일(`data/2026-12.js`)은 12월 31일 마지막 동기화까지만 고치고 그 뒤로는 두면 된다 — 12월 실적은 1월 주간 부하 계산에 그대로 쓰인다.
