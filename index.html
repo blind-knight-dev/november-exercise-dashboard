@@ -550,12 +550,51 @@
   .gnum span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
   .gnum b{font-size:16px;font-variant-numeric:tabular-nums}
   .gnum small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
+  /* 2026-12-18 건강 상담 반영 — 즉시 119 안내(맨 위 고정) · 건강 기록 칸 (data/health.js) */
+  .sos{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--red-soft);color:var(--red);border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+  .sos .sos-t{font-size:18px;font-weight:850;white-space:nowrap}
+  .sos ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;font-weight:700;color:var(--ink)}
+  .sos li::before{content:"· ";color:var(--red)}
+  .health{margin:0 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+  .health>summary{cursor:pointer;font-size:17px;font-weight:800}
+  .health>summary .muted{font-weight:600;font-size:13px}
+  .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+  .hbox{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:14px}
+  .hbox h4{margin:0 0 6px;font-size:14px;font-weight:800}
+  .hbox ul{margin:0;padding-left:18px}
+  .hbox li{margin:2px 0}
+  .hbox .ok{color:var(--green-ink)} .hbox .no{color:var(--red)} .hbox .cond{color:var(--amber)}
+  .htable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .htable th,.htable td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  .htable th{font-weight:750;color:var(--muted)}
+  .medrow{display:flex;flex-wrap:wrap;gap:4px}
+  .medrow span{display:inline-flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 2px;border-radius:7px;background:var(--surface);border:1px solid var(--line);font-size:11px;color:var(--muted)}
+  .medrow span b{font-size:14px}
+  .medrow .y{border-color:var(--green);color:var(--green-ink)} .medrow .n{border-color:var(--red);color:var(--red)}
+  .rplan li.now{font-weight:800} .rplan li.past{color:var(--muted)}
+  .wavg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
 <main class="wrap">
 
   <div id="dashErr" class="dash-err" role="alert" hidden></div>
+
+  <!-- 즉시 119 — 2026-12-18 건강 상담 반영 · 데이터와 상관없이 항상 맨 위에 보인다 -->
+  <aside class="sos" role="note" aria-label="즉시 119">
+    <b class="sos-t">즉시 119</b>
+    <ul>
+      <li>얼굴 처짐, 한쪽 팔다리 힘 빠짐·저림, 말 어눌함</li>
+      <li>한쪽 눈이 갑자기 안 보임, 갑작스러운 극심한 두통</li>
+      <li>시야 이상이 1시간 넘게 지속</li>
+    </ul>
+  </aside>
+
+  <!-- 건강 기록 — data/health.js (2026-12-18) -->
+  <details class="health" id="health" open hidden>
+    <summary>건강 기록 <span class="muted" id="healthSub"></span></summary>
+    <div class="hgrid" id="healthBody"></div>
+  </details>
 
   <div class="month-tabs" role="group" aria-label="월 선택">
     <button type="button" class="month-tab" id="tabMonth12" data-month="12" aria-pressed="false">2026년 12월</button>
@@ -2235,6 +2274,84 @@
   };
 })();
 </script>
+<script src="data/health.js"></script>
+<script>
+/* ===== 건강 기록 칸 (2026-12-18) — data/health.js만 읽는다. 기록이 비면 '아직 없음'으로 보인다 ===== */
+(function(){ try {
+  var H=window.DASH_HEALTH, box=document.getElementById("health"), body=document.getElementById("healthBody");
+  if(!box||!body||!H){return;}
+  box.hidden=false;
+  var DOW=["일","월","화","수","목","금","토"];
+  function pad(n){return (n<10?"0":"")+n;}
+  function iso(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
+  function pd(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+  function mdw(s){var d=pd(s);return (d.getMonth()+1)+"/"+d.getDate()+"("+DOW[d.getDay()]+")";}
+  function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function li(a,c){return (a||[]).map(function(t){return '<li'+(c?' class="'+c+'"':'')+'>'+esc(t)+'</li>';}).join("");}
+  var now=new Date(), today=iso(now), out=[];
+  var HD=H.HOLD||{};
+  var holdOn=HD.active!==false&&(!HD.from||today>=HD.from)&&(!HD.until||today<=HD.until);
+  document.getElementById("healthSub").textContent=holdOn?"— "+(HD.note||"잠정 기준")+" ("+(HD.from?mdw(HD.from)+"부터":"")+")":"";
+  /* 1) 잠정 운동 기준 */
+  if(HD.allowed||HD.stopped){
+    out.push('<div class="hbox"><h4>운동 기준'+(holdOn?' · 지금 적용 중':(HD.from&&today<HD.from)?' · '+mdw(HD.from)+'부터':' · 끝남')+'</h4><ul>'+li(HD.allowed,"ok")+li(HD.conditional,"cond")+'</ul>'+
+      (HD.stopped&&HD.stopped.length?'<p style="margin:6px 0 2px"><b class="no">중단</b> — '+esc(HD.stopped.join(" · "))+'</p>':'')+
+      (HD.rules&&HD.rules.length?'<p style="margin:2px 0 0"><b>원칙</b> — '+esc(HD.rules.join(" · "))+'</p>':'')+'</div>');
+  }
+  /* 2) 혈압약 복용 체크 — 시작일부터 최근 14일 */
+  (function(){
+    var MD=H.MED||{}, ML=H.MED_LOG||[], map={};
+    ML.forEach(function(o){map[o.d]=o;});
+    var h='<div class="hbox"><h4>혈압약 복용 · '+(MD.name?esc(MD.name):'<span class="muted">약 이름 미정</span>')+'</h4>';
+    if(!MD.start){h+='<p class="small muted">시작일(MED.start)이 없다.</p></div>';out.push(h);return;}
+    var st=pd(MD.start), days=[];
+    for(var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()); d>=st && days.length<14; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){days.unshift(iso(d));}
+    if(!days.length){h+='<p class="small muted">'+mdw(MD.start)+'부터 복용 시작 예정</p>';}
+    else{
+      var taken=0;
+      h+='<div class="medrow" aria-label="날짜별 복용">'+days.map(function(k){var o=map[k];var c=o?(o.taken?"y":"n"):"";if(o&&o.taken){taken++;}var dd=pd(k);return '<span class="'+c+'" title="'+esc(k+(o&&o.time?" "+o.time:""))+'">'+(dd.getMonth()+1)+'/'+dd.getDate()+'<b>'+(o?(o.taken?"✓":"✗"):"–")+'</b></span>';}).join("")+'</div>';
+      h+='<p class="small" style="margin:6px 0 0">최근 '+days.length+'일 중 <b>'+taken+'일</b> 복용 기록 · ✓ 복용 · ✗ 못 먹음 · – 기록 없음</p>';
+    }
+    if(MD.note){h+='<p class="tiny-muted" style="margin-top:4px">'+esc(MD.note)+'</p>';}
+    out.push(h+'</div>');
+  })();
+  /* 3) 줄이기 일정 */
+  if(H.REDUCE_PLAN&&H.REDUCE_PLAN.length){
+    out.push('<div class="hbox"><h4>카페인·술 줄이기 일정</h4><ul class="rplan">'+H.REDUCE_PLAN.map(function(o){
+      var st=today<o.from?"next":(o.to&&today>o.to)?"past":"now";
+      return '<li class="'+st+'">'+esc(o.what)+' — '+mdw(o.from)+(o.to?'~'+mdw(o.to):'부터')+' '+esc(o.text)+(st==="now"?' <span class="ok">· 지금</span>':st==="next"?' <span class="muted">· 예정</span>':'')+'</li>';
+    }).join("")+'</ul></div>');
+  }
+  /* 4) 가정혈압 */
+  (function(){
+    var B=(H.BP_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
+    var h='<div class="hbox" style="grid-column:1/-1"><h4>가정혈압 — 아침·저녁 각 2회</h4>';
+    if(!B.length){out.push(h+'<p class="small muted">아직 기록 없음 — BP_LOG에 날짜별로 넣으면 표가 생긴다.</p></div>');return;}
+    function cell(a){return (a||[]).filter(function(x){return x&&x.length>=2;}).map(function(x){return x[0]+'/'+x[1]+(x[2]!=null?' <span class="muted">'+x[2]+'</span>':'');}).join('<br>')||'<span class="muted">–</span>';}
+    function avg(rows,f){var a=[];rows.forEach(function(o){(o[f]||[]).forEach(function(x){if(x&&x.length>=2){a.push(x);}});});if(!a.length){return null;}var s0=0,s1=0;a.forEach(function(x){s0+=x[0];s1+=x[1];});return Math.round(s0/a.length)+'/'+Math.round(s1/a.length)+' <span class="muted">('+a.length+'회)</span>';}
+    var last7=B.filter(function(o){return o.d>iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-7));});
+    var am=avg(last7,"am"), pm=avg(last7,"pm");
+    if(am||pm){h+='<p class="small" style="margin:0 0 6px">최근 7일 평균 — 아침 <b>'+(am||"–")+'</b> · 저녁 <b>'+(pm||"–")+'</b></p>';}
+    h+='<table class="htable"><thead><tr><th>날짜</th><th>아침 (수축/이완 맥박)</th><th>저녁</th></tr></thead><tbody>';
+    B.slice(-10).reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+'</td><td>'+cell(o.am)+'</td><td>'+cell(o.pm)+'</td></tr>';});
+    out.push(h+'</tbody></table>'+(B.length>10?'<p class="tiny-muted">최근 10일만 표시 (전체 '+B.length+'일)</p>':'')+'</div>');
+  })();
+  /* 5) 두통 일기 */
+  (function(){
+    var A=(H.HEADACHE_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
+    var h='<div class="hbox" style="grid-column:1/-1"><h4>두통 일기</h4>';
+    if(!A.length){out.push(h+'<p class="small muted">아직 기록 없음 — HEADACHE_LOG에 날짜·직전 상황·지속 시간·한쪽 눈/양쪽을 넣는다.</p></div>');return;}
+    h+='<table class="htable"><thead><tr><th>날짜</th><th>직전 상황 (운동·식사·음료)</th><th>지속</th><th>눈</th><th>메모</th></tr></thead><tbody>';
+    A.slice().reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+'</td><td>'+esc(o.before)+'</td><td>'+(o.min!=null?esc(o.min)+'분':'–')+'</td><td>'+esc(o.eye||"–")+'</td><td>'+esc(o.note)+'</td></tr>';});
+    out.push(h+'</tbody></table></div>');
+  })();
+  /* 6) 증상 발생 */
+  if(H.SYMPTOM_LOG&&H.SYMPTOM_LOG.length){
+    out.push('<div class="hbox" style="grid-column:1/-1"><h4>증상 발생</h4><ul>'+H.SYMPTOM_LOG.map(function(o){return '<li><b>'+mdw(o.d)+'</b> — '+esc(o.what)+(o.before?' · '+esc(o.before):'')+(o.note?' · '+esc(o.note):'')+'</li>';}).join("")+'</ul>'+(H.SYMPTOM_NOTE?'<p class="small muted" style="margin:6px 0 0">'+esc(H.SYMPTOM_NOTE)+'</p>':'')+'</div>');
+  }
+  body.innerHTML=out.join("");
+} catch(e){ if(window.dashError){window.dashError("건강 기록",e);} if(window.console){console.error(e);} } })();
+</script>
 <script src="data/2026-12.js"></script>
 <script>
 /* ===== 2026년 10월 탭 (본인 기록 + 가민 실측) ===== */
@@ -3463,6 +3580,10 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
   });
   var DD=M.DATA_DAY||0; if(!DD){return;}
   var today=new Date(Y,MO-1,DD);
+  /* 병원 확인 전 잠정 기간 (data/health.js HOLD) — 데이터 기준일과 실제 오늘 중 늦은 날로 본다 */
+  var HH=(window.DASH_HEALTH||{}).HOLD||null, realNow=new Date();
+  var refDay=today>realNow?today:new Date(realNow.getFullYear(),realNow.getMonth(),realNow.getDate());
+  var hold=!!(HH&&HH.active!==false&&(!HH.from||iso(refDay)>=HH.from)&&(!HH.until||iso(refDay)<=HH.until));
   function kmOn(dt){return L[iso(dt)]||0;}
   function sumKm(end,days){var t=0;for(var i=0;i<days;i++){t+=kmOn(addDays(end,-i));}return t;}
 
@@ -3489,6 +3610,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     else if(LV.k==="ok"){msg="늘리는 속도가 적당하다. 다음 7일 상한은 약 "+cap+"km.";}
     else {msg="최근 거리가 평소보다 적다. 다시 늘릴 때는 한 주에 "+cap+"km를 넘기지 않는 편이 안전하다.";}
     html+='<p class="small muted" style="margin:6px 0 0">'+msg+'</p>';
+    if(hold){html+='<p class="small" style="margin:6px 0 0"><b>병원 확인 전까지 러닝 없음</b> — 이 부하 값은 참고만 한다.</p>';}
     (function(){ /* 가민 단기 부하(RECOVERY_14.acute) 흐름 — 숫자 칸이 있을 때만 */
       var A=(M.RECOVERY_14||[]).filter(function(o){return typeof o.acute==="number";});
       if(A.length<2){return;}
@@ -3555,17 +3677,24 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     if(rd<25||(rd<50&&sleepShort)){v={k:"rest",t:"쉬기",s:"러닝·하체 웨이트는 쉬고 걷기·모빌리티만"};}
     else if(rd<50||hrvLow||sleepShort||LV.k==="bad"||rhrHigh||acuteHigh){v={k:"easy",t:"가볍게",s:"강도 훈련은 존2 이지로, 거리는 2/3 정도로"};}
     else {v={k:"go",t:"그대로",s:"계획대로 진행 · 이지·LSD는 심박 143 이하"};}
+    if(hold){ /* 잠정 기간에는 러닝·근력을 권하지 않는다 */
+      if(rd<25||(rd<50&&sleepShort)){v={k:"rest",t:"쉬기",s:"걷기도 20분 안쪽으로 짧게 · 낮 시간에"};}
+      else {v={k:"easy",t:"걷기만",s:"평지 걷기 20~40분 · 낮 시간 · 따뜻한 복장 · 대화 가능한 속도"};}
+    }
     /* 다음 계획 — 기준일부터 아직 하지 않은(완료·미실시 표시 없는) 러닝·웨이트 */
     var plan=null, D=DAYS;
     for(var d=DD; d<=D.length && !plan; d++){
       var day=D[d-1], items=[];
       [["morning","아침"],["lunch","점심"],["evening","저녁"]].forEach(function(p){
-        var x=day[p[0]]; if(x&&(x.kind==="run"||x.kind==="weight")&&!x.done&&!x.missed){items.push(p[1]+" "+(x.short||x.label));}
+        var x=day[p[0]]; if(!x||x.done||x.missed){return;}
+        if(hold){ if(x.walk&&!x.light){items.push(p[1]+" "+(x.label||x.short));} else if(x.kind==="run"||x.kind==="weight"){items.push(p[1]+" "+(x.short||x.label)+" 쉬기");} }
+        else if(x.kind==="run"||x.kind==="weight"){items.push(p[1]+" "+(x.short||x.label));}
       });
-      if(items.length){plan={d:d,items:items};}
+      if(items.length){if(hold&&items.every(function(t){return / 쉬기$/.test(t);})){items.push("대신 낮 평지 걷기 20~30분");} plan={d:d,items:items};}
     }
     var html='<h3>오늘 판단 <span class="muted" style="font-weight:600">— '+esc(rec.d)+' 가민 값 기준</span></h3>';
     html+='<div class="judge-verdict"><span class="jv '+v.k+'">'+v.t+'</span><span class="jv-sub">'+v.s+'</span></div>';
+    if(hold){html+='<p class="small" style="margin:6px 0 0"><b>'+esc(HH.note||"병원 확인 전 잠정 기준")+'</b> — 러닝·근력은 쉰다. '+esc((HH.rules||[]).join(" · "))+(HH.conditional&&HH.conditional.length?' <span class="muted">('+esc(HH.conditional.join(" · "))+')</span>':'')+'</p>';}
     var gm=[];
     if(rec.status){gm.push(["트레이닝 상태",esc(rec.status)]);}
     if(typeof rec.acute==="number"){gm.push(["단기 부하",rec.acute+(rec.acuteSt?" <small>"+esc(rec.acuteSt)+"</small>":"")]);}
@@ -3574,6 +3703,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     if(typeof rec.recH==="number"){gm.push(["회복 시간",rec.recH+"<small>h</small>"]);}
     if(typeof rec.stress==="number"){gm.push(["스트레스",String(rec.stress)]);}
     if(typeof rec.vo2==="number"){gm.push(["VO₂ Max",String(rec.vo2)]);}
+    (function(){var B=((window.DASH_HEALTH||{}).BP_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});var o=B[B.length-1];if(!o){return;}var a=(o.am&&o.am.length?o.am:o.pm)||[];var x=a[a.length-1];if(x&&x.length>=2){gm.push(["가정혈압 "+o.d.slice(5).replace("-","/"),x[0]+"/"+x[1]]);}})();
     html+='<ul class="sig">'+sig.map(function(o){return '<li class="'+o.k+'"><span class="ic" aria-hidden="true">'+(o.k==="ok"?"✓":o.k==="warn"?"!":"✗")+'</span><span>'+o.t+'</span></li>';}).join("")+'</ul>';
     if(gm.length){html+='<div class="gnum" aria-label="가민 숫자">'+gm.map(function(g){return '<div><span>'+g[0]+'</span><b>'+g[1]+'</b></div>';}).join("")+'</div>';}
     if(plan){
@@ -3582,47 +3712,65 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     } else {
       html+='<div class="judge-plan">이번 달 남은 계획 없음</div>';
     }
+    if(hold){html+='<p class="tiny-muted">병원 확인 전 잠정 기간이라 판단은 \u0027걷기만\u0027 또는 \u0027쉬기\u0027(준비 상태 25 미만이거나 50 미만에 수면 부족) 두 가지만 낸다. 기간은 data/health.js의 HOLD에서 바꾼다.</p>';} else
     html+='<p class="tiny-muted">준비 상태 50 미만, HRV가 앞 13일 평균보다 8% 넘게 낮음, 안정시 심박이 앞 평균보다 5 이상 높음, 가민 단기 부하 \u0027높음\u0027, 수면 점수 60 미만이거나 필요량보다 1시간 넘게 부족, 주간 부하 1.5배 초과 중 하나라도 있으면 \u0027가볍게\u0027. 준비 상태 25 미만이거나 50 미만에 수면 부족이 겹치면 \u0027쉬기\u0027. 다음 계획이 내일이면 내일 아침 가민 준비 상태를 한 번 더 보고 50 아래면 한 단계 낮춘다.'+((TX.m12TrendAsOf||TX.trendAsOf)?" · "+esc(String(TX.m12TrendAsOf||TX.trendAsOf).replace(/<[^>]*>/g,"")):"")+'</p>';
     box.innerHTML=html;
   })();
 
-  /* ---- 체중 목표 경로 ---- */
+  /* ---- 체중 목표 경로 — data/health.js WEIGHT_PLAN(중간 목표)이 있으면 꺾은선, 없으면 TARGET_FROM → TARGET_WEIGHT 직선 ---- */
   (function weightPath(){
     var box=el(P+"WeightPath"); if(!box){return;}
-    var TW=M.TARGET_WEIGHT, TF=M.TARGET_FROM, WL=M.WEIGHT_LOG||[];
-    if(typeof TW!=="number"||!TF||!M.TARGET_DATE||!WL.length){return;}
-    var t0=mdDate(TF.d), t1=isoDate(M.TARGET_DATE);
-    var weeksAll=(t1-t0)/DAYMS/7, rate=(TF.kg-TW)/weeksAll;
-    function expAt(dt){var w=(dt-t0)/DAYMS/7; return TF.kg-rate*Math.max(0,Math.min(w,weeksAll));}
+    var WL=M.WEIGHT_LOG||[], WP=(window.DASH_HEALTH||{}).WEIGHT_PLAN||null, plan=[];
+    if(WP&&WP.length>=2){WP.forEach(function(o){plan.push({t:isoDate(o.d),kg:o.kg,label:o.label||""});});}
+    else{
+      var TW0=M.TARGET_WEIGHT, TF0=M.TARGET_FROM;
+      if(typeof TW0!=="number"||!TF0||!M.TARGET_DATE){return;}
+      plan=[{t:mdDate(TF0.d),kg:TF0.kg,label:"출발"},{t:isoDate(M.TARGET_DATE),kg:TW0,label:"목표"}];
+    }
+    if(!WL.length){return;}
+    plan.sort(function(a,b){return a.t-b.t;});
+    var t0=plan[0].t, t1=plan[plan.length-1].t, TW=plan[plan.length-1].kg;
+    function expAt(dt){
+      if(dt<=t0){return plan[0].kg;} if(dt>=t1){return TW;}
+      for(var i=1;i<plan.length;i++){if(dt<=plan[i].t){var a=plan[i-1],b=plan[i];return a.kg+(b.kg-a.kg)*(dt-a.t)/(b.t-a.t);}}
+      return TW;
+    }
     var last=WL[WL.length-1], lt=mdDate(last.d);
     var gap=r1(last.kg-expAt(lt));
-    var wLeft=(t1-lt)/DAYMS/7, need=wLeft>0?(last.kg-TW)/wLeft:null;
-    var html='<div style="margin-top:14px;font-size:14px"><b>목표 경로</b> '+TF.kg+'kg('+esc(TF.d)+') → <b>'+TW+'kg</b>('+md(t1)+') · 주당 '+rate.toFixed(2)+'kg</div>';
-    html+='<p class="small muted" style="margin:4px 0 0">최신 '+last.kg+'kg('+esc(last.d)+') · 경로선 '+r1(expAt(lt))+'kg 대비 <b>'+(gap>0?gap+"kg 뒤처짐":gap<0?(-gap)+"kg 앞섬":"딱 맞음")+'</b>'+(need!=null?' · 남은 기간 주당 '+need.toFixed(2)+'kg 필요':'')+'</p>';
+    var next=null; plan.forEach(function(o){if(!next&&o.t>lt){next=o;}});
+    var html='<div style="margin-top:14px;font-size:14px"><b>목표 경로</b> '+plan.map(function(o,i){return (i===plan.length-1?'<b>':'')+o.kg+'kg('+md(o.t)+')'+(i===plan.length-1?'</b>':'');}).join(" → ")+'</div>';
+    html+='<p class="small muted" style="margin:4px 0 0">최신 '+last.kg+'kg('+esc(last.d)+') · 경로선 '+r1(expAt(lt))+'kg 대비 <b>'+(gap>0?gap+"kg 뒤처짐":gap<0?(-gap)+"kg 앞섬":"딱 맞음")+'</b>';
+    if(next){var wl=(next.t-lt)/DAYMS/7; html+=' · 다음 중간 목표 '+esc(next.label||(next.kg+"kg"))+'까지 '+r1(last.kg-next.kg)+'kg'+(wl>0?' (주당 '+((last.kg-next.kg)/wl).toFixed(2)+'kg)':'');}
+    html+='</p>';
+    /* 주간 평균 (월~일) */
+    var wk={}, wkOrder=[];
+    WL.forEach(function(o){var t=mdDate(o.d), mon=addDays(t,-((t.getDay()+6)%7)), k=iso(mon); if(!wk[k]){wk[k]={t:mon,s:0,n:0};wkOrder.push(k);} wk[k].s+=o.kg; wk[k].n++;});
+    wkOrder.sort();
+    var wavg=wkOrder.map(function(k){var o=wk[k];return {t:addDays(o.t,3),mon:o.t,kg:o.s/o.n,n:o.n};});
     /* 차트 */
     var pts=[]; if(M.START_WEIGHT){pts.push({t:mdDate(M.START_WEIGHT.d),kg:M.START_WEIGHT.kg});}
     WL.forEach(function(o){var t=mdDate(o.d); if(!pts.length||t>pts[pts.length-1].t){pts.push({t:t,kg:o.kg});}});
-    var x0=pts[0].t, W=360,H=150,ML=30,MR=10,MT=10,MB=22;
-    var yMax=Math.ceil(Math.max.apply(null,pts.map(function(o){return o.kg;}))+1), yMin=Math.floor(TW-1);
+    var x0=pts[0].t<t0?pts[0].t:t0, W=360,H=160,ML=30,MR=10,MT=10,MB=22;
+    var yMax=Math.ceil(Math.max.apply(null,pts.map(function(o){return o.kg;}).concat(plan.map(function(o){return o.kg;})))+1), yMin=Math.floor(TW-1);
     function X(t){return ML+(W-ML-MR)*(t-x0)/(t1-x0);}
     function Yv(kg){return MT+(H-MT-MB)*(yMax-kg)/(yMax-yMin);}
-    var svg='<svg class="wpath" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="체중 실측과 목표 경로">';
+    var svg='<svg class="wpath" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="체중 실측·주간 평균과 목표 경로">';
     [yMax,Math.round((yMax+yMin)/2),yMin].forEach(function(v){svg+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'" stroke="var(--line)"></line><text x="'+(ML-4)+'" y="'+(Yv(v)+3.5)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+v+'</text>';});
     for(var m=new Date(x0.getFullYear(),x0.getMonth()+1,1); m<=t1; m=new Date(m.getFullYear(),m.getMonth()+1,1)){
-      svg+='<text x="'+X(m)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+(m.getMonth()+1)+'월</text>';
+      if((m.getMonth()+1)%2===1||m.getMonth()===0){svg+='<text x="'+X(m)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+(m.getMonth()+1)+'월</text>';}
     }
-    svg+='<line x1="'+X(t0)+'" y1="'+Yv(TF.kg)+'" x2="'+X(t1)+'" y2="'+Yv(TW)+'" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"></line>';
-    svg+='<circle cx="'+X(t1)+'" cy="'+Yv(TW)+'" r="4" fill="var(--amber)"></circle>';
-    svg+='<polyline points="'+pts.map(function(o){return X(o.t)+","+Yv(o.kg);}).join(" ")+'" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round"></polyline>';
+    svg+='<polyline points="'+plan.map(function(o){return X(o.t)+","+Yv(o.kg);}).join(" ")+'" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"></polyline>';
+    plan.slice(1).forEach(function(o){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(o.kg)+'" r="4" fill="var(--amber)"></circle><text x="'+X(o.t)+'" y="'+(Yv(o.kg)-7)+'" text-anchor="middle" font-size="10" font-weight="700" fill="var(--amber)">'+o.kg+'</text>';});
+    svg+='<polyline points="'+pts.map(function(o){return X(o.t)+","+Yv(o.kg);}).join(" ")+'" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linejoin="round" stroke-opacity=".6"></polyline>';
+    if(wavg.length>1){svg+='<polyline points="'+wavg.map(function(o){return X(o.t)+","+Yv(o.kg);}).join(" ")+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"></polyline>';}
+    wavg.forEach(function(o){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(o.kg)+'" r="2.5" fill="var(--ink)"></circle>';});
     svg+='<circle cx="'+X(lt)+'" cy="'+Yv(last.kg)+'" r="3.5" fill="var(--green)"></circle></svg>';
     html+=svg;
-    /* 월말 체크포인트 */
-    var cps=[];
-    for(var c=new Date(t0.getFullYear(),t0.getMonth()+1,0); c<=t1; c=new Date(c.getFullYear(),c.getMonth()+2,0)){
-      if(c>=lt){cps.push('<span>'+(c.getMonth()+1)+'월 말 '+r1(expAt(c))+'kg</span>');}
-    }
-    if(cps.length){html+='<div class="wpath-cp" aria-label="월말 목표 체중">'+cps.join("")+'</div>';}
-    html+='<p class="tiny-muted">초록 = 가민 체중 실측(WEIGHT_LOG), 주황 점선 = 목표 경로(TARGET_FROM → TARGET_WEIGHT · TARGET_DATE). 체중을 새로 재면 자동으로 따라온다.</p>';
+    var lastW=wavg.slice(-4).reverse();
+    if(lastW.length){html+='<div class="wavg" aria-label="주간 평균 체중"><b>주간 평균</b>'+lastW.map(function(o){return '<span>'+md(o.mon)+'주 '+r1(o.kg)+'kg <span class="muted">('+o.n+'회)</span></span>';}).join("")+'</div>';}
+    var cps=plan.slice(1).filter(function(o){return o.t>=lt;}).map(function(o){return '<span>'+esc(o.label||(md(o.t)+" "+o.kg+"kg"))+'</span>';});
+    if(cps.length){html+='<div class="wpath-cp" aria-label="중간 목표 체중">'+cps.join("")+'</div>';}
+    html+='<p class="tiny-muted">연한 초록 = 가민 체중 실측(WEIGHT_LOG, 일별), 진한 선 = 주간(월~일) 평균, 주황 점선 = 목표 경로('+(WP?'data/health.js WEIGHT_PLAN':'TARGET_FROM → TARGET_WEIGHT')+'). 체중을 새로 재면 자동으로 따라온다.</p>';
     box.innerHTML=html;
   })();
 })(); } catch(e){ if(window.dashError){window.dashError("오늘 판단·주간 부하", e);} if(window.console){console.error(e);} } };
