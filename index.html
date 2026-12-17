@@ -522,6 +522,29 @@
   .day-card .ok-mark{color:var(--green);font-weight:800}
   .detail .row dt{word-break:keep-all}
   @media (max-width:760px){.detail .row{grid-template-columns:58px minmax(0,1fr)}}
+
+  /* 오늘 판단 · 주간 부하 · 체중 목표 경로 (2026-12-17) */
+  .judge-verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .judge-verdict .jv{font-size:26px;font-weight:850;letter-spacing:-.02em;padding:4px 14px;border-radius:12px}
+  .jv.go{background:var(--green-soft);color:var(--green-ink)}
+  .jv.easy{background:var(--amber-soft);color:var(--amber)}
+  .jv.rest{background:var(--red-soft);color:var(--red)}
+  .judge-verdict .jv-sub{font-size:14px;font-weight:650}
+  .sig{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px}
+  .sig li{display:flex;gap:8px;align-items:baseline}
+  .sig .ic{flex:0 0 auto;font-weight:800;width:1.2em;text-align:center}
+  .sig .ok .ic{color:var(--green-ink)} .sig .warn .ic{color:var(--amber)} .sig .bad .ic{color:var(--red)}
+  .judge-plan{margin-top:12px;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+  .load-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .load-big .lv{font-size:28px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .load-tag{font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px}
+  .load-tag.low{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .load-tag.ok{background:var(--green-soft);color:var(--green-ink)}
+  .load-tag.warn{background:var(--amber-soft);color:var(--amber)}
+  .load-tag.bad{background:var(--red-soft);color:var(--red)}
+  svg.load-chart,svg.wpath{width:100%;height:auto;display:block;margin-top:10px}
+  .wpath-cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12.5px}
+  .wpath-cp span{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -951,6 +974,18 @@
     <div class="wk-days" id="m12WeekDays"></div>
   </div>
 
+  <!-- 오늘 판단 · 주간 부하 — RECOVERY_14 · SLEEP_LOG · DAYS_12 + 10·11월 기록에서 자동 계산 (2026-12-17 추가) -->
+  <section aria-labelledby="m12JudgeH">
+    <div class="section-head">
+      <h2 id="m12JudgeH">오늘 판단 · 주간 부하</h2>
+      <span class="note" id="m12JudgeNote">가민 값으로 자동 판단 · 매일 동기화 때 갱신</span>
+    </div>
+    <div class="grid2">
+      <div class="ref-card judge-card" id="m12Ready"></div>
+      <div class="ref-card" id="m12Load"></div>
+    </div>
+  </section>
+
   <!-- 달성 게이지 — 러닝·웨이트·자전거 (2026-12-02 추가) -->
   <section aria-labelledby="gaugeH12">
     <div class="section-head">
@@ -1081,6 +1116,7 @@
       <div class="ref-card">
         <h3>10km 기록 · 체중 <span class="muted" style="font-weight:600">— 시작부터 지금까지</span></h3>
         <div id="m12Goal"></div>
+        <div id="m12WeightPath"></div>
         <p class="tiny-muted" id="m12GoalFoot"></p>
       </div>
     </div>
@@ -2164,6 +2200,8 @@
   });
   /* On phones the card list is the table view; keep the toggle working by
      treating "table" as cards there (CSS hides the table, shows cards). */
+  /* 날짜별 러닝 실적을 전역 RUN_LOG에 남긴다 — 12월 탭의 '주간 부하' 카드가 지난 4주 평균을 계산할 때 쓴다 (2026-12-17) */
+  (function(){var L=window.RUN_LOG=window.RUN_LOG||{};DAYS.forEach(function(day){var km=0;["morning","lunch","evening"].forEach(function(k){var x=day[k];if(x&&x.kind==="run"&&x.done&&typeof x.km==="number"){km+=x.km;}});if(km>0){L["2026-11-"+(day.d<10?"0":"")+day.d]=Math.round(km*100)/100;}});})();
   renderAll();
   setView("table");
 })();
@@ -2627,6 +2665,8 @@
     });
   })();
 
+  /* 날짜별 러닝 실적을 전역 RUN_LOG에 남긴다 — 12월 탭의 '주간 부하' 카드가 지난 4주 평균을 계산할 때 쓴다 (2026-12-17) */
+  (function(){var L=window.RUN_LOG=window.RUN_LOG||{};DAYS.forEach(function(day){var km=0;["morning","lunch","evening"].forEach(function(k){var x=day[k];if(x&&x.kind==="run"&&x.done&&typeof x.km==="number"){km+=x.km;}});if(km>0){L["2026-10-"+(day.d<10?"0":"")+day.d]=Math.round(km*100)/100;}});})();
   renderAll();
   setView("table");
 })();
@@ -3438,6 +3478,185 @@
   else if(hash==="#october"||hash==="#10"){defMonth="10";}
   show(defMonth);
 })();
+</script>
+
+<script>
+/* ===== 오늘 판단 · 주간 부하 · 체중 목표 경로 (2026-12-17 추가) =====
+   data/2026-12.js 값만 읽어 자동 계산한다 — 매일 동기화 때 따로 고칠 것은 없다.
+   · 오늘 판단: RECOVERY_14(준비 상태·HRV) · SLEEP_LOG(수면) · 주간 부하 비율 → 그대로 / 가볍게 / 쉬기
+   · 주간 부하: 최근 7일 러닝 km ÷ 그 앞 4주(28일) 주평균 km — 10·11월 탭이 RUN_LOG에 남긴 실적 + DAYS_12 실적
+   · 체중 목표 경로: TARGET_FROM → TARGET_WEIGHT(TARGET_DATE) 직선과 WEIGHT_LOG 실측
+   새 달(2027-01)을 추가하면 아래 KEY·Y·MO와 화면 id 접두어(m12)를 새 달 것으로 바꾼다. */
+(function(){ try { (function(){
+  "use strict";
+  var KEY="2026-12", Y=2026, MO=12, P="m12";
+  var M=(window.DASH_DATA||{})[KEY]; if(!M){return;}
+  var DOW=["일","월","화","수","목","금","토"];
+  var DAYMS=86400000;
+  function pad(n){return (n<10?"0":"")+n;}
+  function iso(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
+  function md(dt){return (dt.getMonth()+1)+"/"+dt.getDate();}
+  function mdw(dt){return md(dt)+"("+DOW[dt.getDay()]+")";}
+  function addDays(dt,n){return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);}
+  function r1(x){return Math.round(x*10)/10;}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function isoDate(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+  /* "12/14" 같은 월/일 → 날짜. 10~12월은 2026년, 1~9월은 2027년으로 본다 (대시보드 기간 2026.10~2027.9) */
+  function mdDate(s){var p=String(s).split("/");var m=+p[0],d=+p[1];return new Date(m>=10?2026:2027,m-1,d);}
+  function hm(min){min=Math.round(min);return Math.floor(min/60)+"시간 "+(min%60)+"분";}
+  function el(id){return document.getElementById(id);}
+
+  /* ---- 러닝 실적 모으기 (12월분 추가) ---- */
+  var L=window.RUN_LOG=window.RUN_LOG||{};
+  (M.DAYS_12||[]).forEach(function(day){
+    var km=0;
+    ["morning","lunch","evening"].forEach(function(k){var x=day[k];if(x&&x.kind==="run"&&x.done&&typeof x.km==="number"){km+=x.km;}});
+    if(km>0){L[KEY+"-"+pad(day.d)]=Math.round(km*100)/100;}
+  });
+  var DD=M.DATA_DAY||0; if(!DD){return;}
+  var today=new Date(Y,MO-1,DD);
+  function kmOn(dt){return L[iso(dt)]||0;}
+  function sumKm(end,days){var t=0;for(var i=0;i<days;i++){t+=kmOn(addDays(end,-i));}return t;}
+
+  /* ---- 주간 부하 ---- */
+  var acute=sumKm(today,7), chronic=sumKm(addDays(today,-7),28)/4;
+  var ratio=chronic>0?acute/chronic:null;
+  function loadLevel(r){
+    if(r==null){return {k:"low",t:"기준 없음"};}
+    if(r>1.5){return {k:"bad",t:"급증"};}
+    if(r>1.3){return {k:"warn",t:"주의"};}
+    if(r>=0.8){return {k:"ok",t:"적정"};}
+    return {k:"low",t:"낮음"};
+  }
+  var LV=loadLevel(ratio);
+  (function loadCard(){
+    var box=el(P+"Load"); if(!box){return;}
+    var html='<h3>주간 러닝 부하 <span class="muted" style="font-weight:600">— 최근 7일 ÷ 앞 4주 주평균</span></h3>';
+    html+='<div class="load-big"><span class="lv">'+(ratio==null?"–":ratio.toFixed(2))+'</span><span class="load-tag '+LV.k+'">'+LV.t+'</span></div>';
+    html+='<p class="small" style="margin:6px 0 0">최근 7일('+md(addDays(today,-6))+'~'+md(today)+') <b>'+r1(acute)+'km</b> · 앞 4주 주평균 <b>'+r1(chronic)+'km</b></p>';
+    var cap=r1(chronic*1.3);
+    var msg;
+    if(LV.k==="bad"){msg="평소보다 한꺼번에 많이 뛰었다. 다음 7일은 "+cap+"km 안쪽으로 줄이고 강도 훈련은 쉬는 편이 부상 위험을 낮춘다.";}
+    else if(LV.k==="warn"){msg="늘리는 속도가 빠른 편이다. 다음 7일은 "+cap+"km 안쪽을 권한다.";}
+    else if(LV.k==="ok"){msg="늘리는 속도가 적당하다. 다음 7일 상한은 약 "+cap+"km.";}
+    else {msg="최근 거리가 평소보다 적다. 다시 늘릴 때는 한 주에 "+cap+"km를 넘기지 않는 편이 안전하다.";}
+    html+='<p class="small muted" style="margin:6px 0 0">'+msg+'</p>';
+    /* 최근 8주(월~일) 막대 */
+    var mon=addDays(today,-((today.getDay()+6)%7));
+    var weeks=[];
+    for(var w=7;w>=0;w--){
+      var s=addDays(mon,-7*w), km=0, prev=0;
+      for(var i=0;i<7;i++){var dt=addDays(s,i); if(dt<=today){km+=kmOn(dt);}}
+      for(var j=1;j<=28;j++){prev+=kmOn(addDays(s,-j));}
+      prev/=4;
+      weeks.push({s:s,km:km,prev:prev,partial:w===0&&today.getDay()!==0});
+    }
+    var W=360,H=150,ML=6,MR=6,MT=18,MB=22, bw=(W-ML-MR)/weeks.length;
+    var mx=Math.max.apply(null,weeks.map(function(o){return Math.max(o.km,o.prev);}).concat([10]));
+    var svg='<svg class="load-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="최근 8주 주간 러닝 거리">';
+    var pts=[];
+    weeks.forEach(function(o,i){
+      var x=ML+i*bw, h=(H-MT-MB)*o.km/mx, y=H-MB-h;
+      var lv=loadLevel(o.prev>0?o.km/o.prev:null).k;
+      var col=lv==="bad"?"var(--red)":lv==="warn"?"var(--amber)":"var(--green)";
+      svg+='<rect x="'+(x+bw*0.18)+'" y="'+y+'" width="'+(bw*0.64)+'" height="'+Math.max(h,0)+'" rx="3" fill="'+col+'"'+(o.partial?' fill-opacity=".45"':'')+'></rect>';
+      svg+='<text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">'+r1(o.km)+'</text>';
+      svg+='<text x="'+(x+bw/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+md(o.s)+'</text>';
+      pts.push((x+bw/2)+","+(H-MB-(H-MT-MB)*o.prev/mx));
+    });
+    svg+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"></polyline></svg>';
+    html+=svg;
+    html+='<p class="tiny-muted">막대 = 그 주(월~일) 러닝 km, 점선 = 그 주 앞 4주 주평균. 주평균의 0.8~1.3배가 적정, 1.3배를 넘으면 주황(주의), 1.5배를 넘으면 빨강(급증)이다. 이번 주는 '+md(today)+'까지라 연하게 표시. 러닝 거리만 따진다(웨이트·자전거 제외).</p>';
+    box.innerHTML=html;
+  })();
+
+  /* ---- 오늘 판단 ---- */
+  (function readyCard(){
+    var box=el(P+"Ready"); if(!box){return;}
+    var R=M.RECOVERY_14||[], S=M.SLEEP_LOG||[], key=MO+"/"+DD;
+    var rec=null; R.forEach(function(o){if(o.d===key){rec=o;}}); if(!rec&&R.length){rec=R[R.length-1];}
+    var sl=null; S.forEach(function(o){if(o.d===(rec?rec.d:key)){sl=o;}});
+    if(!rec){box.innerHTML='<h3>오늘 판단</h3><p class="small muted">RECOVERY_14 값이 없어 판단하지 못했다.</p>';return;}
+    var sig=[], warn=0;
+    var rd=rec.ready, rdTxt=rd>=95?"최상":rd>=75?"높음":rd>=50?"보통":rd>=25?"낮음":"매우 낮음";
+    var rdK=rd>=50?"ok":rd>=25?"warn":"bad";
+    sig.push({k:rdK,t:"트레이닝 준비 상태 <b>"+rd+"</b> ("+rdTxt+")"});
+    var others=R.filter(function(o){return o!==rec;}).map(function(o){return o.hrv;});
+    var base=others.length?others.reduce(function(a,b){return a+b;},0)/others.length:null;
+    var hrvLow=base!=null&&rec.hrv<base*0.92;
+    sig.push({k:hrvLow?"warn":"ok",t:"HRV <b>"+rec.hrv+"ms</b>"+(base!=null?" (앞 "+others.length+"일 평균 "+r1(base)+")":"")+(hrvLow?" — 평소보다 낮음":"")});
+    var sleepShort=false;
+    if(sl){
+      var diff=sl.min-sl.need; sleepShort=sl.score<60||diff<-60;
+      sig.push({k:sleepShort?"warn":"ok",t:"수면 <b>"+hm(sl.min)+"</b> · 점수 "+sl.score+" · 필요량 대비 "+(diff>=0?"+":"−")+Math.abs(diff)+"분"});
+    } else { sig.push({k:"warn",t:"수면 기록 없음 (SLEEP_LOG에 "+esc(rec.d)+" 줄이 없다)"}); }
+    sig.push({k:LV.k==="bad"?"bad":LV.k==="warn"?"warn":"ok",t:"주간 러닝 부하 <b>"+(ratio==null?"–":ratio.toFixed(2))+"</b> ("+LV.t+")"});
+    var v;
+    if(rd<25||(rd<50&&sleepShort)){v={k:"rest",t:"쉬기",s:"러닝·하체 웨이트는 쉬고 걷기·모빌리티만"};}
+    else if(rd<50||hrvLow||sleepShort||LV.k==="bad"){v={k:"easy",t:"가볍게",s:"강도 훈련은 존2 이지로, 거리는 2/3 정도로"};}
+    else {v={k:"go",t:"그대로",s:"계획대로 진행 · 이지·LSD는 심박 143 이하"};}
+    /* 다음 계획 — 기준일부터 아직 하지 않은(완료·미실시 표시 없는) 러닝·웨이트 */
+    var plan=null, D=M.DAYS_12||[];
+    for(var d=DD; d<=D.length && !plan; d++){
+      var day=D[d-1], items=[];
+      [["morning","아침"],["lunch","점심"],["evening","저녁"]].forEach(function(p){
+        var x=day[p[0]]; if(x&&(x.kind==="run"||x.kind==="weight")&&!x.done&&!x.missed){items.push(p[1]+" "+(x.short||x.label));}
+      });
+      if(items.length){plan={d:d,items:items};}
+    }
+    var html='<h3>오늘 판단 <span class="muted" style="font-weight:600">— '+esc(rec.d)+' 가민 값 기준</span></h3>';
+    html+='<div class="judge-verdict"><span class="jv '+v.k+'">'+v.t+'</span><span class="jv-sub">'+v.s+'</span></div>';
+    html+='<ul class="sig">'+sig.map(function(o){return '<li class="'+o.k+'"><span class="ic" aria-hidden="true">'+(o.k==="ok"?"✓":o.k==="warn"?"!":"✗")+'</span><span>'+o.t+'</span></li>';}).join("")+'</ul>';
+    if(plan){
+      var pd=new Date(Y,MO-1,plan.d);
+      html+='<div class="judge-plan"><b>다음 계획 · '+mdw(pd)+'</b> — '+esc(plan.items.join(" · "))+'</div>';
+    } else {
+      html+='<div class="judge-plan">이번 달 남은 계획 없음</div>';
+    }
+    html+='<p class="tiny-muted">준비 상태 50 미만, HRV가 앞 13일 평균보다 8% 넘게 낮음, 수면 점수 60 미만이거나 필요량보다 1시간 넘게 부족, 주간 부하 1.5배 초과 중 하나라도 있으면 \u0027가볍게\u0027. 준비 상태 25 미만이거나 50 미만에 수면 부족이 겹치면 \u0027쉬기\u0027. 다음 계획이 내일이면 내일 아침 가민 준비 상태를 한 번 더 보고 50 아래면 한 단계 낮춘다.'+(M.TEXT&&M.TEXT.m12TrendAsOf?" · "+esc(M.TEXT.m12TrendAsOf.replace(/<[^>]*>/g,"")):"")+'</p>';
+    box.innerHTML=html;
+  })();
+
+  /* ---- 체중 목표 경로 ---- */
+  (function weightPath(){
+    var box=el(P+"WeightPath"); if(!box){return;}
+    var TW=M.TARGET_WEIGHT, TF=M.TARGET_FROM, WL=M.WEIGHT_LOG||[];
+    if(typeof TW!=="number"||!TF||!M.TARGET_DATE||!WL.length){return;}
+    var t0=mdDate(TF.d), t1=isoDate(M.TARGET_DATE);
+    var weeksAll=(t1-t0)/DAYMS/7, rate=(TF.kg-TW)/weeksAll;
+    function expAt(dt){var w=(dt-t0)/DAYMS/7; return TF.kg-rate*Math.max(0,Math.min(w,weeksAll));}
+    var last=WL[WL.length-1], lt=mdDate(last.d);
+    var gap=r1(last.kg-expAt(lt));
+    var wLeft=(t1-lt)/DAYMS/7, need=wLeft>0?(last.kg-TW)/wLeft:null;
+    var html='<div style="margin-top:14px;font-size:14px"><b>목표 경로</b> '+TF.kg+'kg('+esc(TF.d)+') → <b>'+TW+'kg</b>('+md(t1)+') · 주당 '+rate.toFixed(2)+'kg</div>';
+    html+='<p class="small muted" style="margin:4px 0 0">최신 '+last.kg+'kg('+esc(last.d)+') · 경로선 '+r1(expAt(lt))+'kg 대비 <b>'+(gap>0?gap+"kg 뒤처짐":gap<0?(-gap)+"kg 앞섬":"딱 맞음")+'</b>'+(need!=null?' · 남은 기간 주당 '+need.toFixed(2)+'kg 필요':'')+'</p>';
+    /* 차트 */
+    var pts=[]; if(M.START_WEIGHT){pts.push({t:mdDate(M.START_WEIGHT.d),kg:M.START_WEIGHT.kg});}
+    WL.forEach(function(o){var t=mdDate(o.d); if(!pts.length||t>pts[pts.length-1].t){pts.push({t:t,kg:o.kg});}});
+    var x0=pts[0].t, W=360,H=150,ML=30,MR=10,MT=10,MB=22;
+    var yMax=Math.ceil(Math.max.apply(null,pts.map(function(o){return o.kg;}))+1), yMin=Math.floor(TW-1);
+    function X(t){return ML+(W-ML-MR)*(t-x0)/(t1-x0);}
+    function Yv(kg){return MT+(H-MT-MB)*(yMax-kg)/(yMax-yMin);}
+    var svg='<svg class="wpath" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="체중 실측과 목표 경로">';
+    [yMax,Math.round((yMax+yMin)/2),yMin].forEach(function(v){svg+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'" stroke="var(--line)"></line><text x="'+(ML-4)+'" y="'+(Yv(v)+3.5)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+v+'</text>';});
+    for(var m=new Date(x0.getFullYear(),x0.getMonth()+1,1); m<=t1; m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+      svg+='<text x="'+X(m)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+(m.getMonth()+1)+'월</text>';
+    }
+    svg+='<line x1="'+X(t0)+'" y1="'+Yv(TF.kg)+'" x2="'+X(t1)+'" y2="'+Yv(TW)+'" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"></line>';
+    svg+='<circle cx="'+X(t1)+'" cy="'+Yv(TW)+'" r="4" fill="var(--amber)"></circle>';
+    svg+='<polyline points="'+pts.map(function(o){return X(o.t)+","+Yv(o.kg);}).join(" ")+'" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round"></polyline>';
+    svg+='<circle cx="'+X(lt)+'" cy="'+Yv(last.kg)+'" r="3.5" fill="var(--green)"></circle></svg>';
+    html+=svg;
+    /* 월말 체크포인트 */
+    var cps=[];
+    for(var c=new Date(t0.getFullYear(),t0.getMonth()+1,0); c<=t1; c=new Date(c.getFullYear(),c.getMonth()+2,0)){
+      if(c>=lt){cps.push('<span>'+(c.getMonth()+1)+'월 말 '+r1(expAt(c))+'kg</span>');}
+    }
+    if(cps.length){html+='<div class="wpath-cp" aria-label="월말 목표 체중">'+cps.join("")+'</div>';}
+    html+='<p class="tiny-muted">초록 = 가민 체중 실측(WEIGHT_LOG), 주황 점선 = 목표 경로(TARGET_FROM → TARGET_WEIGHT · TARGET_DATE). 체중을 새로 재면 자동으로 따라온다.</p>';
+    box.innerHTML=html;
+  })();
+})(); } catch(e){ if(window.dashError){window.dashError("오늘 판단·주간 부하", e);} if(window.console){console.error(e);} } })();
 </script>
 
 <script>

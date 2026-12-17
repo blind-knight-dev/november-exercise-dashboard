@@ -71,6 +71,9 @@ files.forEach(function (f) {
   if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
   if (Array.isArray(D.TEN_K)) { D.TEN_K.forEach(function (r) { if (!/^(\d+:)?\d{1,2}:\d{2}$/.test(r.time)) { bad(f + ": TEN_K " + r.d + " 시간 형식은 59:12 또는 1:03:11"); } }); }
   if (D.TARGET_WEIGHT != null && typeof D.TARGET_WEIGHT !== "number") { bad(f + ": TARGET_WEIGHT는 숫자 또는 null"); }
+  if (D.TARGET_DATE != null && !/^\d{4}-\d{2}-\d{2}$/.test(D.TARGET_DATE)) { bad(f + ": TARGET_DATE는 2027-06-30 같은 YYYY-MM-DD 형식"); }
+  if (D.TARGET_FROM != null && !(D.TARGET_FROM && /^\d{1,2}\/\d{1,2}$/.test(D.TARGET_FROM.d) && typeof D.TARGET_FROM.kg === "number")) { bad(f + ": TARGET_FROM은 {d:\"12/14\",kg:85.0} 형식"); }
+  if (Array.isArray(D.RECOVERY_14)) { D.RECOVERY_14.forEach(function (r) { if (!(typeof r.ready === "number" && typeof r.hrv === "number")) { bad(f + ": RECOVERY_14 " + r.d + " 의 ready·hrv는 숫자여야 한다 (오늘 판단 카드가 쓴다)"); } }); }
   notes.push("data/" + f + " 확인 (" + DAYS.length + "일 · 기록 기준 " + mo + "/" + D.DATA_DAY + ")");
 });
 
