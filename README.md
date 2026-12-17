@@ -11,6 +11,7 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 | `data/template-2027-01.js` | 새 달 데이터 틀 (화면에는 안 나온다) | 아니오 — 새 달 파일을 만들 때 복사 |
 | `index.html` | 화면(디자인·계산 코드), 10·11월 기록 | 아니오 — 화면을 바꿀 때만 |
 | `tools/check.js` | 점검 스크립트 | 아니오 |
+| `tools/garmin_token.py`, `tools/garmin_collect.py`, `.github/workflows/garmin-collect.yml` | 가민 자동 수집 준비물 (꺼 둠 — 맨 아래 참고) | 아니오 |
 
 ## 매일 업데이트 순서
 
@@ -63,3 +64,21 @@ https://blind-knight-dev.github.io/november-exercise-dashboard/
 5. `node tools/check.js`로 확인하고 올린다. 1월 1일 전에 올리면 1월 탭이 미리 보이고, 1월 1일부터는 1월 탭이 기본으로 열린다. 주소 끝에 `#2027-01`을 붙이면 그 달이 바로 열린다.
 
 12월 파일(`data/2026-12.js`)은 12월 31일 마지막 동기화까지만 고치고 그 뒤로는 두면 된다 — 12월 실적은 1월 주간 부하 계산에 그대로 쓰인다.
+
+## 가민 자동 수집 (준비만, 꺼 둠 — 2026-12-17)
+
+지금은 아무것도 돌지 않는다. 비밀 값 `GARMIN_TOKENS`가 없고, 작업 흐름에 예약 실행이 없다. 켜면 GitHub가 가민 숫자를 `data/garmin-auto/YYYY-MM-DD.json`에 날짜별로 저장하고, 피클은 그 파일을 읽어 달 파일에 옮겨 적으면 된다(달 파일은 자동 수집이 건드리지 않는다). 가민 공식 개인용 API가 아니라 비공식 라이브러리(`garminconnect` 0.3.22)를 쓰므로, 가민이 로그인 방식을 바꾸면 멈출 수 있다.
+
+**Dean님이 PC에서 직접 하는 단계**
+
+1. PC에 파이썬을 두고 `pip install "garminconnect==0.3.22"`.
+2. 이 저장소의 `tools/garmin_token.py`를 받아 `python garmin_token.py` 실행 → 가민 이메일·비밀번호·인증 코드를 그 PC 화면에만 입력.
+3. 마지막에 나온 한 줄을 GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret**에 이름 `GARMIN_TOKENS`로 붙여 넣는다. 그 한 줄은 계정 열쇠와 같으니 다른 곳에 남기지 않는다.
+4. **Actions → 가민 자동 수집 (꺼 둠) → Run workflow**로 한 번 돌려 `data/garmin-auto/`에 파일이 생기는지 본다.
+5. 매일 자동으로 돌리려면 `.github/workflows/garmin-collect.yml`의 `schedule:` 세 줄 앞 `#`을 지운다(06:30·19:30 KST).
+
+**주의**
+
+- 저장소가 공개라서 수집 파일도 공개다. 지금 대시보드에 이미 나오는 수준의 요약 숫자(수면·HRV·준비도·안정시 심박·스트레스·바디 배터리·부하·VO₂ Max·활동 시간/거리)만 남기고, 위치·경로·기기 번호는 저장하지 않는다.
+- 수집이 "로그인 실패"로 멈추면 2~3단계를 다시 해서 비밀 값을 새로 넣는다. 끄려면 비밀 값을 지우거나 `schedule:` 줄을 다시 `#`으로 막는다. 가민 계정 비밀번호를 바꾸면 토큰도 다시 만든다.
+- `recH`(회복 시간)는 분 단위로 가정해 시간으로 바꿨다. 첫 수집 때 가민 앱 값과 맞는지 한 번 본다.
