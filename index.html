@@ -567,10 +567,6 @@
   .htable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
   .htable th,.htable td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
   .htable th{font-weight:750;color:var(--muted)}
-  .medrow{display:flex;flex-wrap:wrap;gap:4px}
-  .medrow span{display:inline-flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 2px;border-radius:7px;background:var(--surface);border:1px solid var(--line);font-size:11px;color:var(--muted)}
-  .medrow span b{font-size:14px}
-  .medrow .y{border-color:var(--green);color:var(--green-ink)} .medrow .n{border-color:var(--red);color:var(--red)}
   .rplan li.now{font-weight:800} .rplan li.past{color:var(--muted)}
   .wavg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px}
 </style>
@@ -2298,31 +2294,14 @@
       (HD.stopped&&HD.stopped.length?'<p style="margin:6px 0 2px"><b class="no">중단</b> — '+esc(HD.stopped.join(" · "))+'</p>':'')+
       (HD.rules&&HD.rules.length?'<p style="margin:2px 0 0"><b>원칙</b> — '+esc(HD.rules.join(" · "))+'</p>':'')+'</div>');
   }
-  /* 2) 혈압약 복용 체크 — 시작일부터 최근 14일 */
-  (function(){
-    var MD=H.MED||{}, ML=H.MED_LOG||[], map={};
-    ML.forEach(function(o){map[o.d]=o;});
-    var h='<div class="hbox"><h4>혈압약 복용 · '+(MD.name?esc(MD.name):'<span class="muted">약 이름 미정</span>')+'</h4>';
-    if(!MD.start){h+='<p class="small muted">시작일(MED.start)이 없다.</p></div>';out.push(h);return;}
-    var st=pd(MD.start), days=[];
-    for(var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()); d>=st && days.length<14; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){days.unshift(iso(d));}
-    if(!days.length){h+='<p class="small muted">'+mdw(MD.start)+'부터 복용 시작 예정</p>';}
-    else{
-      var taken=0;
-      h+='<div class="medrow" aria-label="날짜별 복용">'+days.map(function(k){var o=map[k];var c=o?(o.taken?"y":"n"):"";if(o&&o.taken){taken++;}var dd=pd(k);return '<span class="'+c+'" title="'+esc(k+(o&&o.time?" "+o.time:""))+'">'+(dd.getMonth()+1)+'/'+dd.getDate()+'<b>'+(o?(o.taken?"✓":"✗"):"–")+'</b></span>';}).join("")+'</div>';
-      h+='<p class="small" style="margin:6px 0 0">최근 '+days.length+'일 중 <b>'+taken+'일</b> 복용 기록 · ✓ 복용 · ✗ 못 먹음 · – 기록 없음</p>';
-    }
-    if(MD.note){h+='<p class="tiny-muted" style="margin-top:4px">'+esc(MD.note)+'</p>';}
-    out.push(h+'</div>');
-  })();
-  /* 3) 줄이기 일정 */
+  /* 2) 줄이기 일정 */
   if(H.REDUCE_PLAN&&H.REDUCE_PLAN.length){
     out.push('<div class="hbox"><h4>카페인·술 줄이기 일정</h4><ul class="rplan">'+H.REDUCE_PLAN.map(function(o){
       var st=today<o.from?"next":(o.to&&today>o.to)?"past":"now";
       return '<li class="'+st+'">'+esc(o.what)+' — '+mdw(o.from)+(o.to?'~'+mdw(o.to):'부터')+' '+esc(o.text)+(st==="now"?' <span class="ok">· 지금</span>':st==="next"?' <span class="muted">· 예정</span>':'')+'</li>';
     }).join("")+'</ul></div>');
   }
-  /* 4) 가정혈압 */
+  /* 3) 가정혈압 */
   (function(){
     var B=(H.BP_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
     var h='<div class="hbox" style="grid-column:1/-1"><h4>가정혈압 — 아침·저녁 각 2회</h4>';
@@ -2336,7 +2315,7 @@
     B.slice(-10).reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+'</td><td>'+cell(o.am)+'</td><td>'+cell(o.pm)+'</td></tr>';});
     out.push(h+'</tbody></table>'+(B.length>10?'<p class="tiny-muted">최근 10일만 표시 (전체 '+B.length+'일)</p>':'')+'</div>');
   })();
-  /* 5) 두통 일기 */
+  /* 4) 두통 일기 */
   (function(){
     var A=(H.HEADACHE_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
     var h='<div class="hbox" style="grid-column:1/-1"><h4>두통 일기</h4>';
@@ -2345,7 +2324,7 @@
     A.slice().reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+'</td><td>'+esc(o.before)+'</td><td>'+(o.min!=null?esc(o.min)+'분':'–')+'</td><td>'+esc(o.eye||"–")+'</td><td>'+esc(o.note)+'</td></tr>';});
     out.push(h+'</tbody></table></div>');
   })();
-  /* 6) 증상 발생 */
+  /* 5) 증상 발생 */
   if(H.SYMPTOM_LOG&&H.SYMPTOM_LOG.length){
     out.push('<div class="hbox" style="grid-column:1/-1"><h4>증상 발생</h4><ul>'+H.SYMPTOM_LOG.map(function(o){return '<li><b>'+mdw(o.d)+'</b> — '+esc(o.what)+(o.before?' · '+esc(o.before):'')+(o.note?' · '+esc(o.note):'')+'</li>';}).join("")+'</ul>'+(H.SYMPTOM_NOTE?'<p class="small muted" style="margin:6px 0 0">'+esc(H.SYMPTOM_NOTE)+'</p>':'')+'</div>');
   }

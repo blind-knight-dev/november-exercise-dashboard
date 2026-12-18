@@ -4,7 +4,7 @@
    · 날짜는 모두 "YYYY-MM-DD" 문자열
    · BP_LOG      가정혈압 — 아침·저녁 각 2회 [수축기, 이완기, 맥박] (맥박은 없으면 null)
    · HEADACHE_LOG 두통 일기 — 직전 상황, 지속 시간(분), 한쪽 눈/양쪽
-   · MED / MED_LOG 혈압약 — 이름은 정해지면 MED.name에 · 복용한 날은 MED_LOG에 taken:true
+   · 2026-12-18 내과 진료 — 고혈압 아님 · 혈압약 복용 불필요 (혈압약 항목 MED·MED_LOG는 두지 않는다)
    · SYMPTOM_LOG 시야 이상·두통 같은 증상 발생 표시
    · REDUCE_PLAN 카페인·술 줄이기 일정
    · WEIGHT_PLAN 체중 중간 목표 (체중 실측은 달 파일의 WEIGHT_LOG 그대로)
@@ -14,7 +14,7 @@
 window.DASH_HEALTH = {
   HOLD: {
     active: true,
-    from: "2026-12-18",   /* 상담·혈압약 시작일 — 걷기 계획 자체는 12/19(토)부터 */
+    from: "2026-12-18",   /* 건강 상담일 — 걷기 계획 자체는 12/19(토)부터 */
     until: "",   /* 신경과 외래에서 재개 기준이 나오면 그 날짜 */
     note: "신경과 외래 확인 전까지 잠정 기준",
     allowed: ["평지 걷기 하루 20~40분 (낮 시간 · 따뜻한 복장)", "저녁 식후 제자리걷기 10~20분"],
@@ -34,10 +34,6 @@ window.DASH_HEALTH = {
 
   /* 예: {d:"2026-12-19", before:"점심 식사 후 · 찬 음료 없음", min:20, eye:"양쪽", note:""}  eye는 "한쪽" 또는 "양쪽" */
   HEADACHE_LOG: [],
-
-  MED: {name: "", start: "2026-12-18", note: "동네 내과 처방 혈압약 — 이름이 정해지면 name에 넣는다"},
-  /* 예: {d:"2026-12-18", taken:true, time:"08:10"}  못 먹은 날은 taken:false */
-  MED_LOG: [],
 
   REDUCE_PLAN: [
     {what: "커피", from: "2026-12-18", to: "2026-12-24", text: "하루 반 잔 (아침 식후)"},

@@ -105,13 +105,11 @@ while ((t = tre.exec(html))) { if (!allText[t[1]]) { bad("index.html의 글 칸 
   };
   (H.BP_LOG || []).forEach(function (o, i) { if (!isD(o.d)) { bad("BP_LOG " + (i + 1) + "번째 줄 날짜 d가 YYYY-MM-DD가 아니다"); } bp(o.am, "BP_LOG " + o.d + " am"); bp(o.pm, "BP_LOG " + o.d + " pm"); });
   (H.HEADACHE_LOG || []).forEach(function (o, i) { if (!isD(o.d)) { bad("HEADACHE_LOG " + (i + 1) + "번째 줄 날짜가 YYYY-MM-DD가 아니다"); } if (o.min != null && !num(o.min)) { bad("HEADACHE_LOG " + o.d + " min(분)은 숫자"); } if (o.eye && !/^(한쪽|양쪽)$/.test(o.eye)) { bad("HEADACHE_LOG " + o.d + " eye는 \"한쪽\" 또는 \"양쪽\""); } });
-  (H.MED_LOG || []).forEach(function (o, i) { if (!isD(o.d) || typeof o.taken !== "boolean") { bad("MED_LOG " + (i + 1) + "번째 줄은 {d:\"YYYY-MM-DD\", taken:true/false}"); } });
   (H.SYMPTOM_LOG || []).forEach(function (o, i) { if (!isD(o.d)) { bad("SYMPTOM_LOG " + (i + 1) + "번째 줄 날짜가 YYYY-MM-DD가 아니다"); } });
   (H.REDUCE_PLAN || []).forEach(function (o, i) { if (!isD(o.from) || (o.to && !isD(o.to))) { bad("REDUCE_PLAN " + (i + 1) + "번째 줄 from/to가 YYYY-MM-DD가 아니다"); } });
   (H.WEIGHT_PLAN || []).forEach(function (o, i) { if (!isD(o.d) || !num(o.kg)) { bad("WEIGHT_PLAN " + (i + 1) + "번째 줄은 {d:\"YYYY-MM-DD\", kg:숫자}"); } });
   if (H.HOLD && ((H.HOLD.from && !isD(H.HOLD.from)) || (H.HOLD.until && !isD(H.HOLD.until)))) { bad("HOLD from/until이 YYYY-MM-DD가 아니다"); }
-  if (H.MED && H.MED.start && !isD(H.MED.start)) { bad("MED.start가 YYYY-MM-DD가 아니다"); }
-  notes.push("data/health.js 확인 (혈압 " + (H.BP_LOG || []).length + "일 · 두통 " + (H.HEADACHE_LOG || []).length + "건 · 복용 " + (H.MED_LOG || []).length + "일)");
+  notes.push("data/health.js 확인 (혈압 " + (H.BP_LOG || []).length + "일 · 두통 " + (H.HEADACHE_LOG || []).length + "건)");
 })();
 
 notes.forEach(function (s) { console.log("· " + s); });
