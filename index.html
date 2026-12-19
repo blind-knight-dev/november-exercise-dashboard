@@ -2312,7 +2312,7 @@
     var am=avg(last7,"am"), pm=avg(last7,"pm");
     if(am||pm){h+='<p class="small" style="margin:0 0 6px">최근 7일 평균 — 아침 <b>'+(am||"–")+'</b> · 저녁 <b>'+(pm||"–")+'</b></p>';}
     h+='<table class="htable"><thead><tr><th>날짜</th><th>아침 (수축/이완 맥박)</th><th>저녁</th></tr></thead><tbody>';
-    B.slice(-10).reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+'</td><td>'+cell(o.am)+'</td><td>'+cell(o.pm)+'</td></tr>';});
+    B.slice(-10).reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+(o.note?'<br><span class="muted">'+esc(o.note)+'</span>':'')+'</td><td>'+cell(o.am)+'</td><td>'+cell(o.pm)+'</td></tr>';});
     out.push(h+'</tbody></table>'+(B.length>10?'<p class="tiny-muted">최근 10일만 표시 (전체 '+B.length+'일)</p>':'')+'</div>');
   })();
   /* 4) 두통 일기 */
