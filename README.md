@@ -97,7 +97,7 @@ var STAIR_LOG=[
 - 기준일(`DATA_DAY`) 전인데 `status:"planned"`로 남은 날 — done · partial · missed로 마감한다.
 - `data/health.js` HOLD 시작일(12/18) 이후 실시한 러닝 · 스텝밀 · 자전거 · 걷기 기록에 평균 심박 `hr`(숫자)이 없는 칸 — 130 초과 표시를 할 수 없으니 가민 평균 심박을 넣는다.
 - 1월 파일이 12월 값(체중 · 회복 · 목표)을 이어 받지 못하면 오류.
-- 화면 글(`TEXT` · `KEY_TEXT` · 날짜 `note` · 칸 `label`·`short`·`timeDetail`·`detail`)에 지시 · 옮김 · 이월 · 정정 같은 바뀐 과정 문구가 있으면 경고 — 최종값만 남긴다.
+- 화면 글(`TEXT` · `KEY_TEXT` · 날짜 `note` · 칸 `label`·`short`·`timeDetail`·`detail`)에 지시 · 옮김 · 이동 · 앞당김 · 이월 · 정정 같은 바뀐 과정 문구가 있으면 경고 — 최종값만 남긴다.
 
 ## 오류가 나면
 

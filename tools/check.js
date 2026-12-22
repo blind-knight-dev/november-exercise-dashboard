@@ -151,7 +151,7 @@ files.forEach(function (f) {
   }
   /* 화면 글에 바뀐 과정 문구 (2026-12-22) — 최종값만 적는다: 지시·옮김·이월·정정 전 값은 적지 않는다 */
   if (!isTpl) {
-    var HIST = /지시|옮겨|옮긴|옮겼|옮김|이월|에서 정정|로 정정|정정했/, hist = [];
+    var HIST = /지시|옮겨|옮긴|옮겼|옮김|이월|에서 이동|앞당겨|에서 정정|로 정정|정정했/, hist = [];
     var look = function (where, v) { if (typeof v === "string") { var m = v.replace(/<[^>]+>/g, "").match(HIST); if (m) { hist.push(where + "(" + m[0] + ")"); } } };
     Object.keys(D.TEXT || {}).forEach(function (k) { look("TEXT." + k, D.TEXT[k]); });
     Object.keys(D.KEY_TEXT || {}).forEach(function (k) { look("KEY_TEXT." + k, D.KEY_TEXT[k]); });
