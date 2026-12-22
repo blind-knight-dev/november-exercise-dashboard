@@ -564,6 +564,38 @@
   .stair-stat small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
   .stair-empty{font-size:13px;color:var(--muted)}
   /* 심박 기준 초과 표시 (2026-12-22) — data/health.js HOLD.hrLimit */
+  /* 메뉴 · 접힘 표시 · 요약 띠 (2026-12-22) */
+  .vnav{position:fixed;z-index:40;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .vnav button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:14px;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center}
+  .vnav button[aria-pressed="true"]{background:var(--green);color:#fff}
+  @media (prefers-color-scheme: dark){.vnav button[aria-pressed="true"]{color:#0d130f}}
+  .vnav .ic{font-size:16px}
+  @media (min-width:900px){
+    .vnav{left:14px;top:50%;transform:translateY(-50%);flex-direction:column;border-radius:14px;padding:6px;width:104px}
+    body.has-vnav .wrap{padding-left:120px}
+  }
+  @media (max-width:899px){
+    .vnav{left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+    .vnav button{flex:1;flex-direction:column;gap:1px;font-size:12px;padding:6px 2px}
+    body.has-vnav{padding-bottom:72px}
+  }
+  body.legacy .vnav{display:none}
+  body.legacy.has-vnav .wrap{padding-left:0}
+  .vh,.vgone{display:none!important}
+  body.legacy #health.vh{display:block!important}
+  .sum-strip{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;font-variant-numeric:tabular-nums}
+  .sum-strip:empty{display:none}
+  .sum-strip small{color:var(--muted)}
+  .hold-rule{margin:0 0 14px}
+  .more-btn{appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--green-ink);font:inherit;font-weight:800;font-size:13.5px;padding:8px 14px;border-radius:99px;cursor:pointer;margin:2px 0 10px}
+  .more-btn:hover{border-color:var(--green)}
+  /* 접힌 곳 표시 — 12월·1월 화면과 건강 기록 (10·11월 탭은 그대로) */
+  #month-12 details>summary,[id^="month-20"] details>summary,#health details>summary{cursor:pointer;color:var(--green-ink);font-weight:750;list-style:none}
+  #month-12 details>summary::-webkit-details-marker,[id^="month-20"] details>summary::-webkit-details-marker,#health details>summary::-webkit-details-marker{display:none}
+  #month-12 details>summary::before,[id^="month-20"] details>summary::before,#health details>summary::before{content:"▸ ";display:inline-block;width:1.1em}
+  #month-12 details[open]>summary::before,[id^="month-20"] details[open]>summary::before,#health details[open]>summary::before{content:"▾ "}
+  .cell-more{margin-top:3px;font-size:12.5px}
+  .cell-more>summary{font-size:12px}
   .acute-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
   .acute-head .av{font-size:28px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .acute-st{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px}
@@ -1013,6 +1045,11 @@
   </div>
 
   <!-- 이번 주(월~일) 잔여 목표 — DAYS_12 + DATA_DAY에서 자동 계산 (2026-12-07 추가) -->
+  <!-- 한 줄 요약 띠 (2026-12-22) -->
+  <div class="sum-strip" id="m12Strip" aria-label="이번 달 요약"></div>
+  <!-- 무산소 메뉴 잠정 기준 (2026-12-22) — data/health.js HOLD에서 채운다 -->
+  <div class="ref-card hold-rule" id="m12StrengthRule" hidden></div>
+
   <div class="week-card" id="m12WeekCard" aria-labelledby="m12WeekH">
     <div class="wk-head">
       <h3 id="m12WeekH">이번 주 잔여 목표</h3>
@@ -2851,6 +2888,11 @@
 window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   "use strict";
   var Y=+KEY.slice(0,4), MO=+KEY.slice(5,7), NDAYS=new Date(Y,MO,0).getDate(), MOK=MO+"월", MS=MO+"/";
+  /* 오늘·내일·모레 범위 (2026-12-22) — 이번 달이면 오늘부터 사흘, 지난 달이면 마지막 사흘, 다음 달이면 첫 사흘 */
+  var NEAR0, NEAR1;
+  (function(){var n=new Date(), a=n.getFullYear()*12+n.getMonth(), b=Y*12+MO-1;
+    if(a===b){NEAR0=n.getDate();} else if(a<b){NEAR0=1;} else {NEAR0=Math.max(1,NDAYS-2);}
+    NEAR1=Math.min(NDAYS,NEAR0+2);})();
   var SUF=PANEL.getAttribute("data-id-suf")||"";
   function $id(id){return PANEL.querySelector('[id="'+id+SUF+'"]');}
   function yearOf(m){return (m-MO>6)?Y-1:((MO-m>6)?Y+1:Y);}
@@ -2877,6 +2919,39 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   var DAYS_12=M.DAYS||M["DAYS_"+MO]||M.DAYS_12, FORM_TEXT=M.FORM_TEXT, KEY_TEXT=M.KEY_TEXT, DUR12=M.DUR||M["DUR"+MO]||M.DUR12||{}, RUN_PLAN_KM=M.RUN_PLAN_KM, RUN_CANCELED_KM=M.RUN_CANCELED_KM, ACT_12=M.ACT||M["ACT_"+MO]||M.ACT_12||{}, ACT_LAST_12=M.ACT_LAST||M["ACT_LAST_"+MO]||M.ACT_LAST_12||{}, DATA_DAY=M.DATA_DAY, RECOVERY_14=M.RECOVERY_14, WEIGHT_LOG=M.WEIGHT_LOG, ASSIST_OFFSET=M.ASSIST_OFFSET, GEAR=M.GEAR, MONTH_CMP=M.MONTH_CMP, TEN_K=M.TEN_K, TARGET_WEIGHT=M.TARGET_WEIGHT, TEXT=normText(M.TEXT||{});
   var TEN_K=M.TEN_K||[], TARGET_WEIGHT=M.TARGET_WEIGHT, START_WEIGHT=M.START_WEIGHT||null;
   window.dashApplyText(TEXT, PANEL);
+  /* 스텝밀 하루 한 줄 기록 (2026-12-22) — STAIR_LOG [{d:22, min:40, fl:150, hr:158, hrMax, load, sec, steps, rise, kcal, at:"lunch"}]
+     같은 날 여러 줄이면 합산해 그날 빈 칸(at 우선 → 점심 → 아침 → 저녁, 없으면 저녁 제자리걷기 자리)에 스텝밀 칸 하나로 보여 준다.
+     운동 시간은 sec(없으면 min×60)로 계산해 DUR의 s에 넣는다 — 따로 적지 않는다. */
+  (function stairLog(){
+    var SLOG=M.STAIR_LOG||[]; if(!SLOG.length||M._stairDone){return;} M._stairDone=true;
+    function isN(x){return typeof x==="number"&&isFinite(x);}
+    var by={};
+    SLOG.forEach(function(e){ if(!e||!isN(e.d)){return;} (by[e.d]=by[e.d]||[]).push(e); });
+    Object.keys(by).forEach(function(k){
+      var d=+k, day=DAYS_12[d-1], es=by[k]; if(!day){return;}
+      var sec=0, fl=0, st=0, rise=0, kcal=0, load=0, hasLoad=false, hrW=0, hrS=0, hrMax=null;
+      es.forEach(function(e){
+        var t=isN(e.sec)?e.sec:(isN(e.min)?Math.round(e.min*60):0); sec+=t;
+        if(isN(e.fl)){fl+=e.fl;} if(isN(e.steps)){st+=e.steps;} if(isN(e.rise)){rise+=e.rise;} if(isN(e.kcal)){kcal+=e.kcal;}
+        if(isN(e.load)){load+=e.load; hasLoad=true;}
+        if(isN(e.hr)&&t>0){hrW+=e.hr*t; hrS+=t;}
+        var pk=isN(e.hrMax)?e.hrMax:(isN(e.hr)?e.hr:null); if(pk!=null&&(hrMax==null||pk>hrMax)){hrMax=pk;}
+      });
+      var hr=hrS?Math.round(hrW/hrS):null, mins=Math.round(sec/60);
+      var lab="스텝밀 "+mins+"분"+(fl?" · "+fl+"층":"")+(hr!=null?" · 심박 "+hr:"")+(es.length>1?" ("+es.length+"회)":"");
+      var sl=slot("stair",lab,{done:true,noPlan:true,short:"🪜 "+mins+"분"+(fl?" · "+fl+"층":""),sec:sec,floors:fl||null,steps:st||null,rise:rise||null,kcal:kcal||null,load:hasLoad?load:null,hr:hr,hrMax:hrMax,fromLog:true,
+        timeDetail:es.map(function(e,i){var t=isN(e.sec)?e.sec:(isN(e.min)?e.min*60:0);return (es.length>1?(i+1)+"회 ":"")+Math.round(t/60)+"분"+(isN(e.fl)?" · "+e.fl+"층":"")+(isN(e.hr)?" · 평균 "+e.hr+(isN(e.hrMax)?"/최대 "+e.hrMax:""):"")+(isN(e.load)?" · 부하 "+e.load:"");}).join(" / ")});
+      var order=[]; var at=es[0].at; if(at==="morning"||at==="lunch"||at==="evening"){order.push(at);} order.push("lunch","morning","evening");
+      var put=null; order.forEach(function(p){ if(!put&&(!day[p]||day[p].kind==="none")){put=p;} });
+      if(!put&&day.evening&&day.evening.light){put="evening";}
+      if(!put){put="evening";}
+      var lbl={morning:"아침",lunch:"점심",evening:"저녁"};
+      if(at&&lbl[at]&&put!==at){sl.when=lbl[at]+" 스텝밀";}
+      day[put]=sl;
+      if(day.status==="planned"&&d<=(M.DATA_DAY||0)){day.status="done";}
+      var o=DUR12[d]=DUR12[d]||{}; if(!isN(o.s)){o.s=sec;}
+    });
+  })();
   /* 심박 기준 초과 표시 (2026-12-22) — data/health.js HOLD.hrLimit 이 있으면, HOLD 기간 날짜의 실시 기록 중 평균 심박(hr)이 기준을 넘은 칸에 빨간 배지 */
   var HRL=(function(){var H=(window.DASH_HEALTH||{}).HOLD; if(!H||H.active===false||typeof H.hrLimit!=="number"){return null;} return H;})();
   function hrBadge(s){
@@ -3014,6 +3089,19 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
         return p.join(" · ");
       }).join(" / ")+" · 스텝밀(천국의계단)은 러닝·웨이트·자전거·계획 집계와 별도이고, 가민 일별 '오른 층' 통계와도 별개다.";
     }
+  })();
+
+  /* ---- 한 줄 요약 띠 (2026-12-22) — 총 운동 시간 · 스텝밀 · 걸음 일평균 · 최신 체중 ---- */
+  (function strip(){
+    var box=$id("m12Strip"); if(!box){return;}
+    var sN=0, sSec=0; DAYS_12.forEach(function(day){[day.morning,day.lunch,day.evening].forEach(function(x){if(x&&x.kind==="stair"&&x.done){sN++; sSec+=(typeof x.sec==="number"?x.sec:0);}});});
+    var stS=0, stN=0; for(var k in ACT_12){var a=ACT_12[k]; if(a&&typeof a.s==="number"){stS+=a.s; stN++;}}
+    var WL=M.WEIGHT_LOG||[], w=WL.length?WL[WL.length-1]:null;
+    var parts=['<span><b>'+MOK+' 운동</b> '+fmtDur(tRun+tW+tB+tS)+'</span>'];
+    if(sN){parts.push('<span>🪜 스텝밀 '+sN+'회 · '+fmtDur(sSec)+'</span>');}
+    if(stN){parts.push('<span>걸음 일평균 '+Math.round(stS/stN).toLocaleString()+'보</span>');}
+    if(w){parts.push('<span>체중 '+w.kg+'kg <small>('+esc(w.d)+')</small></span>');}
+    box.innerHTML=parts.join("");
   })();
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
@@ -3197,11 +3285,14 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       (mark==="✓"||mark==="✗"?log:plan).push(li);
     });
     function ul(items){var u=document.createElement("ul"); items.forEach(function(li){u.appendChild(li);}); return u;}
-    var keep=2, older=log.slice(0,Math.max(0,log.length-keep)), recent=log.slice(Math.max(0,log.length-keep));
+    /* 오늘·내일·모레 것만 보이고 지난 기록은 접는다 (2026-12-22) */
+    function liDay(li){var m=li.textContent.match(/(\d{1,2})\/(\d{1,2})/); return (m&&+m[1]===MO)?+m[2]:null;}
+    var recent=log.filter(function(li){var d=liDay(li); return d!=null&&d>=NEAR0&&d<=NEAR1;}), older=log.filter(function(li){return recent.indexOf(li)<0;});
     if(recent.length){box.appendChild(ul(recent));}
+    else{var em=document.createElement("p"); em.className="small muted"; em.textContent="오늘 기록은 아직 없다 — 동기화 뒤 채워진다."; box.appendChild(em);}
     if(older.length){
       var det=document.createElement("details"); det.className="older";
-      var sm=document.createElement("summary"); sm.textContent="이전 기록 "+older.length+"건 보기"; det.appendChild(sm);
+      var sm=document.createElement("summary"); sm.textContent="지난 기록 보기 ("+older.length+"일)"; det.appendChild(sm);
       det.appendChild(ul(older)); box.appendChild(det);
     }
     if(plan.length){
@@ -3389,13 +3480,24 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   })();
 
   /* ---- 일정 렌더링 ---- */
-  var state={kind:"all",week:"all",view:"table",selected:1};
+  var state={kind:"all",week:"all",view:"table",selected:1,near:true};
+  /* 오늘·내일·모레만 보이기 (2026-12-22) — 이번 달이면 오늘부터 사흘, 지난 달이면 마지막 사흘, 다음 달이면 첫 사흘 */
+  state.selected=NEAR0;
+  function nearOk(day){return !state.near||(day.d>=NEAR0&&day.d<=NEAR1);}
   function weekOf(d){ for(var i=0;i<WEEKS.length;i++){if(d<=WEEKS[i].to){return "w"+(i+1);}} return "w"+WEEKS.length; }
+  function isAero(s){return s&&(s.kind==="run"||s.kind==="stair"||s.kind==="bike"||(s.walk&&!s.light));}
   function dayMatches(day){
     if(state.week!=="all"&&weekOf(day.d)!==state.week){return false;}
     if(state.kind==="all"){return true;}
+    if(state.kind==="aero"){return [day.morning,day.lunch,day.evening].some(isAero);}
     return [day.morning,day.lunch,day.evening].some(function(s){return s&&s.kind===state.kind;});
   }
+  /* 메뉴(오늘·유산소·무산소)에서 종류 거르기를 바꾸는 손잡이 */
+  PANEL.dashSetKind=function(k){
+    state.kind=k||"all";
+    var kf=$id("m12KindFilters"); if(kf){kf.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.kind===state.kind));});}
+    renderAll();
+  };
   function statusText(day){
     if(day.status==="done"){return "완료";}
     if(day.status==="partial"){return "부분 완료";}
@@ -3413,8 +3515,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
     var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
     var h=(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>'+hrBadge(s);
     if(s.makeup){h+=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
-    if(s.timeDetail){h+='<div class="detail-note">'+esc(s.timeDetail)+'</div>';}
-    if(s.detail){h+='<div class="detail-note">'+esc(s.detail)+'</div>';}
+    if(s.timeDetail||s.detail){h+='<details class="cell-more"><summary>자세히</summary>'+(s.timeDetail?'<div class="detail-note">'+esc(s.timeDetail)+'</div>':'')+(s.detail?'<div class="detail-note">'+esc(s.detail)+'</div>':'')+'</details>';}
     return h;
   }
   function actHtml(d){
@@ -3444,7 +3545,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
     tb.innerHTML="";
     var shown=0;
     DAYS_12.forEach(function(day){
-      if(!dayMatches(day)){return;}
+      if(!dayMatches(day)||!nearOk(day)){return;}
       shown++;
       var tr=document.createElement("tr");
       tr.dataset.date=day.d;
@@ -3461,7 +3562,17 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       tr.addEventListener("click",function(){selectDay(day.d,true);});
       tb.appendChild(tr);
     });
-    $id("m12CountLine").textContent=shown+"일 표시 중 ("+MOK+" 전체 "+NDAYS+"일 · 실시한 날은 가민 동기화로 채워짐)";
+    $id("m12CountLine").textContent=state.near?(MS+NEAR0+(NEAR1>NEAR0?"~"+MS+NEAR1:"")+" "+shown+"일 표시 중 (오늘·내일·모레)"):(shown+"일 표시 중 ("+MOK+" 전체 "+NDAYS+"일)");
+    nearBtn();
+  }
+  function nearBtn(){
+    var cl=$id("m12CountLine"); if(!cl){return;}
+    var b=cl.nextElementSibling&&cl.nextElementSibling.classList.contains("more-btn")?cl.nextElementSibling:null;
+    if(!b){b=document.createElement("button"); b.type="button"; b.className="more-btn"; cl.parentNode.insertBefore(b,cl.nextSibling);
+      b.addEventListener("click",function(){state.near=!state.near; renderAll();});}
+    var past=NEAR0-1, fut=NDAYS-NEAR1;
+    b.textContent=state.near?("▸ 전체 일정 보기 (지난 "+past+"일 · 이후 "+fut+"일)"):"▾ 오늘·내일·모레만 보기";
+    b.setAttribute("aria-expanded",String(!state.near));
   }
 
   function renderCards(){
@@ -3478,7 +3589,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
     var wrap=$id("m12CardView");
     wrap.innerHTML="";
     DAYS_12.forEach(function(day){
-      if(!dayMatches(day)){return;}
+      if(!dayMatches(day)||!nearOk(day)){return;}
       var b=document.createElement("button");
       b.type="button"; b.className="day-card"+(day.d===state.selected?" selected":"");
       b.dataset.date=day.d;
@@ -4166,6 +4277,87 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     }).observe(wrap,{childList:true,subtree:true});
   }catch(err){ if(window.console){console.warn("압축 보기 오류",err);} }
 })();
+</script>
+<script>
+/* ===== 메뉴로 나누기 (2026-12-22) — 오늘 · 유산소 · 무산소 · 건강
+   12월·1월 탭(새 달 탭 포함)의 칸을 메뉴별로 보이고 숨긴다. 10·11월 탭은 동결이라 메뉴 없이 예전 모양 그대로.
+   쓸모가 적은 칸(꼬리말 · 변경 내역 · 석 달 비교 · 목표 지점 · 참고 루틴)은 숨긴다. 즉시 119 안내는 항상 맨 위. ===== */
+(function(){ try {
+  var VIEWS=[["today","오늘","☀️"],["aero","유산소","🏃"],["strength","무산소","🏋️"],["health","건강","❤️"]];
+  var H=window.DASH_HEALTH||{}, HD=H.HOLD||{};
+  function holdOn(){var t=new Date(), k=t.getFullYear()+"-"+(t.getMonth()<9?"0":"")+(t.getMonth()+1)+"-"+(t.getDate()<10?"0":"")+t.getDate(); return HD.active!==false&&(!HD.from||k>=HD.from)&&(!HD.until||k<=HD.until);}
+  /* [선택자, 보일 메뉴] — "gone"은 항상 숨김 */
+  var MAP=[
+    ['header','today'],
+    ['header details.chg','gone'],
+    ['header p.sub:not([id^="m12Today"])','gone'],
+    ['[id^="m12Strip"]','today'],
+    ['[id^="m12StrengthRule"]','strength'],
+    [':scope > div.kpis:not(.act-kpis)','aero'],
+    ['[id^="m12WeekCard"]','aero'],
+    ['section[aria-labelledby^="m12JudgeH"]','today aero'],
+    ['[id^="m12Ready"]','today'],
+    ['[id^="m12Load"]','aero'],
+    ['[id^="m12Acute"]','today aero'],
+    ['section[aria-labelledby^="gaugeH12"]','aero strength'],
+    ['[id^="m12StairCard"]','aero'],
+    ['p[data-text="m12TimeNote"]','aero'],
+    ['section[aria-labelledby^="m12TrendH"]','health'],
+    ['section[aria-labelledby^="m12SleepH"]','health'],
+    ['section[aria-labelledby^="m12Z2H"]','aero'],
+    ['section[aria-labelledby^="m12GearH"]','aero'],
+    ['section[aria-labelledby^="m12CmpH"]','gone'],
+    ['section[aria-labelledby^="m12AchieveH"]','today'],
+    ['section[aria-labelledby^="m12MileH"]','gone'],
+    ['section[aria-labelledby^="m12ChartH"]','aero'],
+    ['section[aria-labelledby^="m12SchedH"]','today aero strength'],
+    ['section[aria-labelledby^="m12PatternH"]','gone'],
+    ['section[aria-labelledby^="m12TreadH"]','gone'],
+    ['section[aria-labelledby^="m12AbH"]','strength'],
+    ['section[aria-labelledby^="m12MobH"]','gone'],
+    ['section[aria-labelledby^="m12BaseH"]','gone'],
+    ['section[aria-labelledby^="m12RuleH"]','gone'],
+    [':scope > footer','gone']
+  ];
+  function tag(panel){
+    if(panel.dataset.vtagged){return;} panel.dataset.vtagged="1";
+    MAP.forEach(function(m){ panel.querySelectorAll(m[0]).forEach(function(el){ el.setAttribute("data-v",m[1]); }); });
+    /* 운동 시간·걸음 KPI 줄 — 첫째(운동 시간)는 유산소, 둘째(걸음)는 건강 */
+    var ak=panel.querySelectorAll(":scope > div.kpis.act-kpis");
+    if(ak[0]){ak[0].setAttribute("data-v","aero");} if(ak[1]){ak[1].setAttribute("data-v","health");}
+    if(holdOn()){ var ld=panel.querySelector('[id^="m12Load"]'); if(ld){ld.setAttribute("data-v","gone"); var g=ld.parentNode; if(g&&g.classList.contains("grid2")){g.style.gridTemplateColumns="1fr";}} }
+    var sr=panel.querySelector('[id^="m12StrengthRule"]');
+    if(sr){ sr.hidden=false; sr.innerHTML='<h3>무산소(근력) 잠정 기준</h3><p class="small" style="margin:4px 0 0">'+((HD.stopped||[]).concat(HD.rules||[]).map(function(t){return String(t).replace(/[<>&]/g,"");}).join(" · ")||"data/health.js HOLD 기준")+'</p>'; }
+  }
+  var nav=document.createElement("nav"); nav.className="vnav"; nav.setAttribute("aria-label","보기 메뉴");
+  VIEWS.forEach(function(v){var b=document.createElement("button"); b.type="button"; b.dataset.view=v[0]; b.innerHTML='<span class="ic" aria-hidden="true">'+v[2]+'</span><span>'+v[1]+'</span>'; nav.appendChild(b);});
+  document.body.appendChild(nav); document.body.classList.add("has-vnav");
+  var cur=(function(){try{return localStorage.getItem("dashView")||"today";}catch(e){return "today";}})();
+  if(!VIEWS.some(function(v){return v[0]===cur;})){cur="today";}
+  function apply(){
+    var panel=document.querySelector(".month-panel:not([hidden])");
+    var legacy=!panel||panel.id==="month-10"||panel.id==="month-11";
+    document.body.classList.toggle("legacy",legacy);
+    var hs=document.getElementById("health");
+    if(legacy){ if(hs){hs.classList.remove("vh");} return; }
+    tag(panel);
+    nav.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.view===cur));});
+    panel.querySelectorAll("[data-v]").forEach(function(el){
+      var v=el.getAttribute("data-v");
+      el.classList.toggle("vgone",v==="gone");
+      el.classList.toggle("vh",v!=="gone"&&v.split(" ").indexOf(cur)<0);
+    });
+    if(hs){hs.classList.toggle("vh",cur!=="health");}
+    if(panel.dashSetKind&&panel.dataset.vkind!==cur){panel.dataset.vkind=cur; panel.dashSetKind(cur==="aero"?"aero":cur==="strength"?"weight":"all");}
+  }
+  nav.addEventListener("click",function(e){var b=e.target.closest("button[data-view]"); if(!b){return;} cur=b.dataset.view; try{localStorage.setItem("dashView",cur);}catch(x){} apply(); window.scrollTo(0,0);});
+  var tabs=document.querySelector(".month-tabs");
+  if(tabs){tabs.addEventListener("click",function(){setTimeout(apply,0);});}
+  window.addEventListener("hashchange",function(){setTimeout(apply,0);});
+  window.dashApplyView=apply;
+  apply();
+  setTimeout(apply,600); setTimeout(apply,2000); /* 새 달 파일(1월)이 늦게 읽혀 탭이 바뀌어도 맞춘다 */
+} catch(e){ if(window.console){console.error(e);} if(window.dashError){window.dashError("메뉴",e);} } })();
 </script>
 </body>
 </html>

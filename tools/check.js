@@ -137,6 +137,31 @@ files.forEach(function (f) {
       });
     });
   }
+  /* 스텝밀 하루 한 줄 STAIR_LOG (2026-12-22) — d · min · fl · hr 필수 */
+  if (D.STAIR_LOG != null) {
+    if (!Array.isArray(D.STAIR_LOG)) { bad(f + ": STAIR_LOG는 배열이어야 한다"); }
+    else { D.STAIR_LOG.forEach(function (o, i) {
+      var w = f + ": STAIR_LOG " + (i + 1) + "번째 줄";
+      if (!o || !(typeof o.d === "number" && o.d >= 1 && o.d <= daysInMonth)) { bad(w + " d는 1~" + daysInMonth + " 날짜 숫자"); return; }
+      ["min", "fl", "hr"].forEach(function (t) { if (!(typeof o[t] === "number" && o[t] > 0)) { bad(w + " (" + mo + "/" + o.d + ") " + t + " 숫자가 없다 (min·fl·hr 필수)"); } });
+      ["hrMax", "load", "sec", "steps", "rise", "kcal"].forEach(function (t) { if (o[t] != null && !(typeof o[t] === "number" && o[t] >= 0)) { bad(w + " (" + mo + "/" + o.d + ") " + t + "는 숫자"); } });
+      if (o.at != null && !/^(morning|lunch|evening)$/.test(o.at)) { bad(w + " at은 morning · lunch · evening 중 하나"); }
+      if (DUR && DUR[o.d] && DUR[o.d].s != null) { warn(w + " (" + mo + "/" + o.d + ") — STAIR_LOG가 있으면 운동 시간 s는 화면이 계산하니 DUR에 적지 않는다"); }
+    }); }
+  }
+  /* 화면 글에 바뀐 과정 문구 (2026-12-22) — 최종값만 적는다: 지시·옮김·이월·정정 전 값은 적지 않는다 */
+  if (!isTpl) {
+    var HIST = /지시|옮겨|옮긴|옮겼|옮김|이월|에서 정정|로 정정|정정했/, hist = [];
+    var look = function (where, v) { if (typeof v === "string") { var m = v.replace(/<[^>]+>/g, "").match(HIST); if (m) { hist.push(where + "(" + m[0] + ")"); } } };
+    Object.keys(D.TEXT || {}).forEach(function (k) { look("TEXT." + k, D.TEXT[k]); });
+    Object.keys(D.KEY_TEXT || {}).forEach(function (k) { look("KEY_TEXT." + k, D.KEY_TEXT[k]); });
+    DAYS.forEach(function (day) {
+      if (!day) { return; }
+      look(mo + "/" + day.d + " note", day.note);
+      ["morning", "lunch", "evening"].forEach(function (k) { var s = day[k]; if (s) { ["label", "short", "timeDetail", "detail"].forEach(function (t) { look(mo + "/" + day.d + " " + k + "." + t, s[t]); }); } });
+    });
+    if (hist.length) { warn(f + ": 화면 글에 바뀐 과정 문구 " + hist.length + "곳 — " + hist.slice(0, 6).join(", ") + (hist.length > 6 ? " 외" : "") + " (최종값만 남기고 지시·옮김·정정 전 값은 지운다)"); }
+  }
   if (D.ACUTE_LOG != null) {
     if (!Array.isArray(D.ACUTE_LOG)) { bad(f + ": ACUTE_LOG는 배열이어야 한다"); }
     else { D.ACUTE_LOG.forEach(function (o, i) {
