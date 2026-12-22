@@ -55,6 +55,11 @@ files.forEach(function (f) {
       if (s.kind === "run" && s.done && !(typeof s.km === "number" && s.km > 0)) { bad(f + ": " + mo + "/" + day.d + " 실시한 러닝에 km 숫자가 없다"); }
       if (s.load != null && !(typeof s.load === "number" && s.load >= 0)) { bad(f + ": " + mo + "/" + day.d + " load(운동 부하)는 숫자여야 한다: " + s.load); }
       if (s.hr != null && !(typeof s.hr === "number" && s.hr > 60 && s.hr < 220)) { bad(f + ": " + mo + "/" + day.d + " hr 값이 이상하다: " + s.hr); }
+      /* 스텝밀 전용 슬롯 (2026-12-22): kind "stair" — sec(초)와 층수·스텝 등 숫자 칸을 본다 */
+      if (s.kind === "stair") {
+        if (s.done && !(typeof s.sec === "number" && s.sec > 0)) { bad(f + ": " + mo + "/" + day.d + " " + k + " 실시한 스텝밀에 sec(초) 숫자가 없다"); }
+        ["sec", "floors", "steps", "rise", "hrMax", "kcal"].forEach(function (t) { if (s[t] != null && !(typeof s[t] === "number" && s[t] >= 0)) { bad(f + ": " + mo + "/" + day.d + " " + k + " 스텝밀 " + t + "는 숫자여야 한다: " + s[t]); } });
+      }
     });
   });
   if (!(typeof D.DATA_DAY === "number" && D.DATA_DAY >= 0 && D.DATA_DAY <= daysInMonth)) { bad(f + ": DATA_DAY는 0~" + daysInMonth + " 숫자여야 한다 (지금 " + D.DATA_DAY + ")"); }
@@ -68,7 +73,28 @@ files.forEach(function (f) {
   }
   if (D.DUR12 || D.DUR || D["DUR" + mo]) {
     var DUR = D.DUR || D["DUR" + mo] || D.DUR12;
-    Object.keys(DUR).forEach(function (k) { if (+k < 1 || +k > daysInMonth) { bad(f + ": 운동 시간 표에 없는 날짜 " + k); } });
+    Object.keys(DUR).forEach(function (k) {
+      var di = +k;
+      if (di < 1 || di > daysInMonth) { bad(f + ": 운동 시간 표에 없는 날짜 " + k); return; }
+      var o = DUR[k] || {};
+      ["run", "w", "b", "s"].forEach(function (t) {
+        if (o[t] != null && !(typeof o[t] === "number" && o[t] > 0)) { bad(f + ": 운동 시간 표 " + k + "일 " + t + "(초)는 양수 숫자여야 한다"); }
+      });
+      /* 스텝밀 슬롯(kind:"stair")의 sec 합과 DUR[날짜].s 가 같아야 한다 (2026-12-22) */
+      var day = DAYS[di - 1], secSum = 0;
+      if (day) { ["morning", "lunch", "evening"].forEach(function (kk) { var sl = day[kk]; if (sl && sl.kind === "stair" && sl.done) { secSum += (sl.sec || 0); } }); }
+      if (secSum > 0 && o.s !== secSum) { bad(f + ": " + k + "일 운동 시간 s(" + (o.s || 0) + ")가 스텝밀 슬롯 sec 합(" + secSum + ")과 다르다"); }
+      if (secSum === 0 && o.s) { bad(f + ": " + k + "일 운동 시간 s가 있는데 실시한 스텝밀(kind:\"stair\") 슬롯이 없다"); }
+    });
+    DAYS.forEach(function (day) {
+      ["morning", "lunch", "evening"].forEach(function (kk) {
+        var sl = day[kk];
+        if (sl && sl.kind === "stair" && sl.done) {
+          var o2 = DUR[day.d];
+          if (!(o2 && typeof o2.s === "number" && o2.s > 0)) { bad(f + ": " + mo + "/" + day.d + " " + kk + " 스텝밀 슬롯이 있는데 운동 시간 표 " + day.d + "일 s(초)가 없다"); }
+        }
+      });
+    });
   }
   if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
   if (Array.isArray(D.TEN_K)) { D.TEN_K.forEach(function (r) { if (!/^(\d+:)?\d{1,2}:\d{2}$/.test(r.time)) { bad(f + ": TEN_K " + r.d + " 시간 형식은 59:12 또는 1:03:11"); } }); }

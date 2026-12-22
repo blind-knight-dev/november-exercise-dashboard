@@ -26,6 +26,8 @@ window.DASH_DATA["2027-01"] = (function(){
   function wgt(label,form,short){
     return slot("weight",label,{form:form,short:short||label});
   }
+  /* 스텝밀(천국의계단 · 계단 오르기) 전용 슬롯 — kind:"stair" · DUR의 그날 s(초)와 함께 쓴다 (2026-12-22) */
+  function stair(label,opts){var o={short:"스텝밀"};if(opts){for(var k in opts){o[k]=opts[k];}}return slot("stair",label,o);}
 
   /* 하루 = {d:날짜, morning, lunch, evening}. 계획이 없는 칸은 none().
      예) {d:5, morning:runP(5,"야외 이지 5km · 약 40분",{short:"이지 5km"}), lunch:wgt("하체 A형","A"), evening:none()}
@@ -71,7 +73,7 @@ window.DASH_DATA["2027-01"] = (function(){
   };
   var KEY_TEXT={ /* LSD 날 설명 — {날짜: "글"} */ };
 
-  var DUR={}; /* 운동 시간(초) — {날짜:{run:초, w:초, b:초}} */
+  var DUR={}; /* 운동 시간(초) — {날짜:{run:초, w:초, b:초, s:스텝밀 초}} · s는 같은 날 kind:"stair" 슬롯의 sec 합과 같아야 한다 */
   var RUN_PLAN_KM=0; /* 1월 러닝 목표 km — 계획을 정하면 숫자로 고정 */
   var RUN_CANCELED_KM=0;
   var ACT={}; /* 걸음·층 — {날짜:{s:걸음, f:오른 층, dn:내려간 층, note:"최종"}} */

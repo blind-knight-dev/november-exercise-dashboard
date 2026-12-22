@@ -167,7 +167,7 @@
   .cal-cell .num .dow-s{font-weight:600;font-size:11.5px;color:var(--muted);margin-left:2px}
   .cal-cell .line{font-size:12px;line-height:1.35;display:flex;gap:5px;align-items:flex-start}
   .cal-cell .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:5px}
-  .dot.run{background:#2e9e66}.dot.weight{background:#c07f1a}.dot.mobility{background:#5b8db8}.dot.rest{background:#8a9a8e}.dot.bike{background:#7a6bc4}
+  .dot.run{background:#2e9e66}.dot.weight{background:#c07f1a}.dot.mobility{background:#5b8db8}.dot.rest{background:#8a9a8e}.dot.bike{background:#7a6bc4}.dot.stair{background:#c2453f}
   .cal-cell.dim{opacity:.38}
   .cal-cell .done-mark{color:var(--green-ink);font-weight:800;font-size:12px}
 
@@ -550,6 +550,20 @@
   .gnum span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
   .gnum b{font-size:16px;font-variant-numeric:tabular-nums}
   .gnum small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
+  /* 스텝밀(천국의계단 · 계단 오르기) 전용 색 · 요약 카드 (2026-12-22) */
+  .badge.stair{background:rgba(194,69,63,.14);color:#b83b31;border:1px solid currentColor}
+  .cell-stair{color:#b83b31;font-weight:700}
+  .stair-card{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px}
+  .stair-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .stair-head .stair-title{font-size:14.5px;font-weight:800;color:#b83b31}
+  .stair-head .stair-sub{font-size:12.5px;color:var(--muted);font-weight:600}
+  .stair-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}
+  .stair-stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  .stair-stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .stair-stat b{font-size:17px;font-variant-numeric:tabular-nums}
+  .stair-stat small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
+  .stair-empty{font-size:13px;color:var(--muted)}
+  @media (prefers-color-scheme: dark){.badge.stair{background:rgba(224,121,108,.16);color:#f09a8e}.cell-stair{color:#f09a8e}.stair-head .stair-title{color:#f09a8e}}
   /* 2026-12-18 건강 상담 반영 — 즉시 119 안내(맨 위 고정) · 건강 기록 칸 (data/health.js) */
   .sos{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--red-soft);color:var(--red);border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
   .sos .sos-t{font-size:18px;font-weight:850;white-space:nowrap}
@@ -1075,6 +1089,16 @@
   </div>
   <p class="small muted" style="margin-top:8px" data-text="m12TimeNote"></p>
 
+  <!-- 스텝밀 누적 — DAYS_12의 kind:"stair" 슬롯에서 자동 집계 (2026-12-22 추가) · 러닝·웨이트·자전거 집계와 별도 -->
+  <div class="stair-card" id="m12StairCard" aria-label="12월 스텝밀 누적">
+    <div class="stair-head">
+      <span class="stair-title">🪜 스텝밀 누적</span>
+      <span class="stair-sub">천국의계단 · 계단 오르기 — 러닝·웨이트·자전거 집계와 별도</span>
+    </div>
+    <div class="stair-stats" id="m12StairStats"></div>
+    <p class="tiny-muted" id="m12StairFoot"></p>
+  </div>
+
   <!-- 걸음 · 층 KPI -->
   <div class="kpis act-kpis" aria-label="걸음 수·오른 층 (12월 1일부터 집계)">
     <div class="kpi">
@@ -1223,6 +1247,7 @@
         <button type="button" class="chip" data-kind="all" aria-pressed="true">전체</button>
         <button type="button" class="chip" data-kind="run" aria-pressed="false">러닝</button>
         <button type="button" class="chip" data-kind="weight" aria-pressed="false">웨이트</button>
+        <button type="button" class="chip" data-kind="stair" aria-pressed="false">스텝밀</button>
         <button type="button" class="chip" data-kind="mobility" aria-pressed="false">모빌리티·허리</button>
         <button type="button" class="chip" data-kind="rest" aria-pressed="false">휴식·걷기</button>
       </div>
@@ -2813,12 +2838,12 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
     var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
     return h+":"+(m<10?"0":"")+m+":"+(sec<10?"0":"")+sec;
   }
-  function durSum(d){var o=DUR12[d]; if(!o){return 0;} return (o.run||0)+(o.w||0)+(o.b||0);}
+  function durSum(d){var o=DUR12[d]; if(!o){return 0;} return (o.run||0)+(o.w||0)+(o.b||0)+(o.s||0);}
   function durCnt(kind){var n=0;for(var k in DUR12){if(DUR12[k][kind]){n++;}}return n;}
   function durCell(d){
-    var s=durSum(d);
+    var s=durSum(d), o=DUR12[d]||{};
     if(!s){return "";}
-    return '<span class="dur-chip" title="러닝 '+fmtDur((DUR12[d]||{}).run||0)+' · 웨이트 '+fmtDur((DUR12[d]||{}).w||0)+' · 자전거 '+fmtDur((DUR12[d]||{}).b||0)+'">'+fmtDur(s)+'</span>';
+    return '<span class="dur-chip" title="러닝 '+fmtDur(o.run||0)+' · 웨이트 '+fmtDur(o.w||0)+' · 자전거 '+fmtDur(o.b||0)+(o.s?' · 스텝밀 '+fmtDur(o.s):'')+'">'+fmtDur(s)+'</span>';
   }
 
   /* ---- KPI (계획 거리는 고정값, 나머지는 DAYS_12에서 직접 합산) ---- */
@@ -2868,22 +2893,56 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   if(bikeFoot){bikeFoot.textContent=bDone?("계획 없음(동절기 중단) · 실시 "+bDone+"회 "+fmt(bKm)+"km"):MOK+"은 추위로 자전거 퇴근 없음 · 실내 러닝·웨이트로 대체";}
 
   /* ---- 운동 시간 KPI (12월 누적) ---- */
-  var tRun=0,tW=0,tB=0,tDays=0;
+  var tRun=0,tW=0,tB=0,tS=0,tDays=0;
   for(var kd in DUR12){
     var od=DUR12[kd];
-    tRun+=od.run||0; tW+=od.w||0; tB+=od.b||0;
-    if((od.run||0)+(od.w||0)+(od.b||0)){tDays++;}
+    tRun+=od.run||0; tW+=od.w||0; tB+=od.b||0; tS+=od.s||0;
+    if((od.run||0)+(od.w||0)+(od.b||0)+(od.s||0)){tDays++;}
   }
-  $id("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB);
-  /* 상단 운동 시간 바(#durbar)가 DUR12에서 자동 계산하도록 넘긴다 (2026-12-01) */
-  window.DUR_TOT=window.DUR_TOT||{}; window.DUR_TOT[KEY]={run:tRun, w:tW, b:tB}; if(KEY==="2026-12"){window.DUR12_TOT=window.DUR_TOT[KEY];}
-  $id("m12KpiTimeTotalFoot").textContent=tDays?(MOK+" "+tDays+"일분 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"):MOK+" 1일부터 가민 동기화로 채워짐";
+  $id("m12KpiTimeTotal").textContent=fmtDur(tRun+tW+tB+tS);
+  /* 상단 운동 시간 바(#durbar)가 DUR12에서 자동 계산하도록 넘긴다 (2026-12-01) · 스텝밀(초)은 s 키 (2026-12-22) */
+  window.DUR_TOT=window.DUR_TOT||{}; window.DUR_TOT[KEY]={run:tRun, w:tW, b:tB, s:tS}; if(KEY==="2026-12"){window.DUR12_TOT=window.DUR_TOT[KEY];}
+  $id("m12KpiTimeTotalFoot").textContent=tDays?(MOK+" "+tDays+"일분 기록 · 러닝 "+durCnt("run")+"회 · 웨이트 "+durCnt("w")+"회 · 자전거 "+durCnt("b")+"회"+(durCnt("s")?" · 스텝밀 "+durCnt("s")+"회":"")):MOK+" 1일부터 가민 동기화로 채워짐";
   $id("m12KpiTimeRun").textContent=fmtDur(tRun);
   $id("m12KpiTimeRunFoot").textContent=durCnt("run")+"회 · 계획 "+runDaysPlan+"회"+(TEXT.m12TimeRunPlan?" · "+TEXT.m12TimeRunPlan.replace(/^계획\s*/,""):"");
   $id("m12KpiTimeW").textContent=fmtDur(tW);
   $id("m12KpiTimeWFoot").textContent=durCnt("w")+"회 · 계획 "+wPlan+"회";
   $id("m12KpiTimeBike").textContent=fmtDur(tB);
   $id("m12KpiTimeBikeFoot").textContent=durCnt("b")?durCnt("b")+"회 · 계획 없음(동절기 중단)":"동절기 중단 · "+MOK+" 계획 없음";
+
+  /* ---- 스텝밀 누적 — DAYS_12의 kind:"stair" 슬롯에서 자동 집계 (2026-12-22)
+     러닝·웨이트·자전거·계획 집계에는 넣지 않는다. DUR12의 s(초)는 총 운동 시간에만 합산된다. ---- */
+  (function stairCard(){
+    var box=$id("m12StairStats"); if(!box){return;}
+    var foot=$id("m12StairFoot"), rows=[];
+    DAYS_12.forEach(function(day){
+      [day.morning,day.lunch,day.evening].forEach(function(s){
+        if(!s||s.kind!=="stair"||!s.done){return;}
+        rows.push({d:day.d,s:s});
+      });
+    });
+    if(!rows.length){box.innerHTML='<div class="stair-empty">아직 스텝밀 기록이 없다.</div>'; if(foot){foot.textContent="";} return;}
+    var n=rows.length, fl=0, st=0, sec=0, rise=0;
+    rows.forEach(function(o){var s=o.s; fl+=(s.floors||0); st+=(s.steps||0); sec+=(s.sec||0); rise+=(s.rise||0);});
+    function nn(x){return x.toLocaleString();}
+    var h='<div class="stair-stat"><span>횟수</span><b>'+n+'<small>회</small></b></div>'+
+      '<div class="stair-stat"><span>총 층수</span><b>'+nn(fl)+'<small>층</small></b></div>'+
+      '<div class="stair-stat"><span>총 스텝</span><b>'+nn(st)+'<small>스텝</small></b></div>'+
+      '<div class="stair-stat"><span>총 시간</span><b>'+fmtDur(sec)+'</b></div>';
+    if(rise){h+='<div class="stair-stat"><span>총 상승</span><b>'+nn(rise)+'<small>m</small></b></div>';}
+    box.innerHTML=h;
+    if(foot){
+      foot.textContent=rows.map(function(o){
+        var s=o.s, p=[MS+o.d+" 스텝밀 "+fmtDur(s.sec||0)+(s.floors?" · "+nn(s.floors)+"층":"")+(s.steps?" · "+nn(s.steps)+"스텝":"")];
+        if(s.rise){p.push("총 상승 "+nn(s.rise)+"m");}
+        if(s.floors&&s.sec){p.push("분당 "+(Math.round(s.floors/(s.sec/60)*10)/10)+"층");}
+        if(s.hr){p.push("평균 "+s.hr+(s.hrMax?" / 최대 "+s.hrMax:"")+"bpm");}
+        if(s.kcal){p.push(nn(s.kcal)+"kcal");}
+        if(s.load){p.push("운동 부하 "+s.load);}
+        return p.join(" · ");
+      }).join(" / ")+" · 스텝밀(천국의계단)은 러닝·웨이트·자전거·계획 집계와 별도이고, 가민 일별 '오른 층' 통계와도 별개다.";
+    }
+  })();
 
   /* ---- 걸음 수 · 오른 층 (12월 1일부터 가민 동기화로 채워진다) ---- */
   function actKpis(){
@@ -3280,7 +3339,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   function cellHtml(s){
     if(!s||s.kind==="none"){return '<span class="empty">—</span>';}
     var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
-    var h='<span class="'+cls+'">'+esc(s.label)+'</span>';
+    var h=(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>';
     if(s.makeup){h+=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
     if(s.timeDetail){h+='<div class="detail-note">'+esc(s.timeDetail)+'</div>';}
     if(s.detail){h+='<div class="detail-note">'+esc(s.detail)+'</div>';}
@@ -3341,7 +3400,8 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
       var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
       if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
-      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span><span class="'+cls+'">'+esc(s.label)+'</span>'+st+'</span></div>';
+      var tag=s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'';
+      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span>'+tag+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>'+st+'</span></div>';
     }
     var wrap=$id("m12CardView");
     wrap.innerHTML="";
@@ -3398,7 +3458,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
       if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
       if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
-      return '<div class="row"><dt>'+label+'</dt><dd>'+E(s.label)+st+'</dd></div>';
+      return '<div class="row"><dt>'+label+'</dt><dd>'+(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+E(s.label)+st+'</dd></div>';
     }
     function moreLine(label,s,skipWeightDetail){
       if(!s||s.kind==="none"){return "";}
@@ -3420,6 +3480,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       if(o.run){parts.push("러닝 "+fmtDur(o.run));}
       if(o.w){parts.push("웨이트 "+fmtDur(o.w));}
       if(o.b){parts.push("자전거 "+fmtDur(o.b));}
+      if(o.s){parts.push("스텝밀 "+fmtDur(o.s));}
       return '<div class="row"><dt>운동 시간</dt><dd><b>'+fmtDur(s)+'</b> <span class="muted">· '+parts.join(" · ")+'</span></dd></div>';
     }
     var extra="";
@@ -3798,7 +3859,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
       src.textContent="가민 활동 기록 · 11/1~30";
       ref.hidden=true; ref.textContent=""; return;
     }
-    var tot=t.run+t.w+t.b, list=[["러닝",t.run],["웨이트",t.w],["자전거",t.b]].filter(function(p){return p[1]>0;});
+    var tot=t.run+t.w+t.b+(t.s||0), list=[["러닝",t.run],["웨이트",t.w],["자전거",t.b],["스텝밀",t.s||0]].filter(function(p){return p[1]>0;});
     main.textContent=mo+" 운동 "+durHMS(tot);
     parts.textContent=tot?("("+list.map(function(p){return p[0]+" "+durHMS(p[1]);}).join(" · ")+")"):"(아직 기록 없음)";
     src.textContent="가민 활동 기록 · "+mo+" 누적";
