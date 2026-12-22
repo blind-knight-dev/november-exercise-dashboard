@@ -4283,7 +4283,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
    12월·1월 탭(새 달 탭 포함)의 칸을 메뉴별로 보이고 숨긴다. 10·11월 탭은 동결이라 메뉴 없이 예전 모양 그대로.
    쓸모가 적은 칸(꼬리말 · 변경 내역 · 석 달 비교 · 목표 지점 · 참고 루틴)은 숨긴다. 즉시 119 안내는 항상 맨 위. ===== */
 (function(){ try {
-  var VIEWS=[["today","오늘","☀️"],["aero","유산소","🏃"],["strength","무산소","🏋️"],["health","건강","❤️"]];
+  var VIEWS=[["today","오늘","☀️"],["health","건강","❤️"],["aero","유산소","🏃"],["strength","무산소","🏋️"]];
   var H=window.DASH_HEALTH||{}, HD=H.HOLD||{};
   function holdOn(){var t=new Date(), k=t.getFullYear()+"-"+(t.getMonth()<9?"0":"")+(t.getMonth()+1)+"-"+(t.getDate()<10?"0":"")+t.getDate(); return HD.active!==false&&(!HD.from||k>=HD.from)&&(!HD.until||k<=HD.until);}
   /* [선택자, 보일 메뉴] — "gone"은 항상 숨김 */
