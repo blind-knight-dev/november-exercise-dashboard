@@ -563,6 +563,9 @@
   .stair-stat b{font-size:17px;font-variant-numeric:tabular-nums}
   .stair-stat small{font-size:11px;color:var(--muted);font-weight:650;margin-left:2px}
   .stair-empty{font-size:13px;color:var(--muted)}
+  /* 심박 기준 초과 표시 (2026-12-22) — data/health.js HOLD.hrLimit */
+  .badge.hrhi{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+  .cal-cell .hrhi-mark{color:var(--red);font-weight:800}
   @media (prefers-color-scheme: dark){.badge.stair{background:rgba(224,121,108,.16);color:#f09a8e}.cell-stair{color:#f09a8e}.stair-head .stair-title{color:#f09a8e}}
   /* 2026-12-18 건강 상담 반영 — 즉시 119 안내(맨 위 고정) · 건강 기록 칸 (data/health.js) */
   .sos{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--red-soft);color:var(--red);border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
@@ -2316,7 +2319,7 @@
   /* 1) 잠정 운동 기준 */
   if(HD.allowed||HD.stopped){
     out.push('<div class="hbox"><h4>운동 기준'+(holdOn?' · 지금 적용 중':(HD.from&&today<HD.from)?' · '+mdw(HD.from)+'부터':' · 끝남')+'</h4><ul>'+li(HD.allowed,"ok")+li(HD.conditional,"cond")+'</ul>'+
-      (HD.stopped&&HD.stopped.length?'<p style="margin:6px 0 2px"><b class="no">중단</b> — '+esc(HD.stopped.join(" · "))+'</p>':'')+
+      (HD.stopped&&HD.stopped.length?'<p style="margin:6px 0 2px"><b class="no">피하기</b> — '+esc(HD.stopped.join(" · "))+'</p>':'')+
       (HD.rules&&HD.rules.length?'<p style="margin:2px 0 0"><b>원칙</b> — '+esc(HD.rules.join(" · "))+'</p>':'')+'</div>');
   }
   /* 2) 줄이기 일정 */
@@ -2830,6 +2833,19 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   var DAYS_12=M.DAYS||M["DAYS_"+MO]||M.DAYS_12, FORM_TEXT=M.FORM_TEXT, KEY_TEXT=M.KEY_TEXT, DUR12=M.DUR||M["DUR"+MO]||M.DUR12||{}, RUN_PLAN_KM=M.RUN_PLAN_KM, RUN_CANCELED_KM=M.RUN_CANCELED_KM, ACT_12=M.ACT||M["ACT_"+MO]||M.ACT_12||{}, ACT_LAST_12=M.ACT_LAST||M["ACT_LAST_"+MO]||M.ACT_LAST_12||{}, DATA_DAY=M.DATA_DAY, RECOVERY_14=M.RECOVERY_14, WEIGHT_LOG=M.WEIGHT_LOG, ASSIST_OFFSET=M.ASSIST_OFFSET, GEAR=M.GEAR, MONTH_CMP=M.MONTH_CMP, TEN_K=M.TEN_K, TARGET_WEIGHT=M.TARGET_WEIGHT, TEXT=normText(M.TEXT||{});
   var TEN_K=M.TEN_K||[], TARGET_WEIGHT=M.TARGET_WEIGHT, START_WEIGHT=M.START_WEIGHT||null;
   window.dashApplyText(TEXT, PANEL);
+  /* 심박 기준 초과 표시 (2026-12-22) — data/health.js HOLD.hrLimit 이 있으면, HOLD 기간 날짜의 실시 기록 중 평균 심박(hr)이 기준을 넘은 칸에 빨간 배지 */
+  var HRL=(function(){var H=(window.DASH_HEALTH||{}).HOLD; if(!H||H.active===false||typeof H.hrLimit!=="number"){return null;} return H;})();
+  function hrBadge(s){
+    if(!s||!s._hrHi){return "";}
+    return ' <span class="badge hrhi" style="margin-left:0" title="기준 심박 '+HRL.hrLimit+' 이하">심박 '+s.hr+(s.hrMax?'/'+s.hrMax:'')+' · '+HRL.hrLimit+' 초과</span>';
+  }
+  if(HRL){
+    DAYS_12.forEach(function(day){
+      var key=Y+"-"+(MO<10?"0":"")+MO+"-"+(day.d<10?"0":"")+day.d;
+      if((HRL.from&&key<HRL.from)||(HRL.until&&key>HRL.until)){return;}
+      [day.morning,day.lunch,day.evening].forEach(function(x){ if(x&&x.done&&typeof x.hr==="number"&&x.hr>HRL.hrLimit){x._hrHi=true;} });
+    });
+  }
 
 
 
@@ -2936,7 +2952,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
         var s=o.s, p=[MS+o.d+" 스텝밀 "+fmtDur(s.sec||0)+(s.floors?" · "+nn(s.floors)+"층":"")+(s.steps?" · "+nn(s.steps)+"스텝":"")];
         if(s.rise){p.push("총 상승 "+nn(s.rise)+"m");}
         if(s.floors&&s.sec){p.push("분당 "+(Math.round(s.floors/(s.sec/60)*10)/10)+"층");}
-        if(s.hr){p.push("평균 "+s.hr+(s.hrMax?" / 최대 "+s.hrMax:"")+"bpm");}
+        if(s.hr){p.push("평균 "+s.hr+(s.hrMax?" / 최대 "+s.hrMax:"")+"bpm"+(s._hrHi?" (기준 "+HRL.hrLimit+" 초과)":""));}
         if(s.kcal){p.push(nn(s.kcal)+"kcal");}
         if(s.load){p.push("운동 부하 "+s.load);}
         return p.join(" · ");
@@ -3339,7 +3355,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
   function cellHtml(s){
     if(!s||s.kind==="none"){return '<span class="empty">—</span>';}
     var cls=(s.done||s.makeup)?"cell-done":(s.missed?"cell-missed":"");
-    var h=(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>';
+    var h=(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>'+hrBadge(s);
     if(s.makeup){h+=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
     if(s.timeDetail){h+='<div class="detail-note">'+esc(s.timeDetail)+'</div>';}
     if(s.detail){h+='<div class="detail-note">'+esc(s.detail)+'</div>';}
@@ -3401,7 +3417,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       var st=s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':((s.done||s.makeup)?' <span class="ok-mark">✓</span>':'');
       if(s.makeup){st=' <span class="badge done" style="margin-left:0">'+esc(s.makeup)+'</span>';}
       var tag=s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'';
-      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span>'+tag+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>'+st+'</span></div>';
+      return '<div class="slot-row"><span class="slot-label">'+label+'</span><span>'+tag+'<span class="'+cls+(s.kind==="stair"?" cell-stair":"")+'">'+esc(s.label)+'</span>'+st+hrBadge(s)+'</span></div>';
     }
     var wrap=$id("m12CardView");
     wrap.innerHTML="";
@@ -3439,7 +3455,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       [day.morning,day.lunch,day.evening].forEach(function(s){
         if(!s||s.kind==="none"){return;}
         var short=s.short||s.label;
-        lines+='<span class="line"><span class="dot '+s.kind+'"></span><span>'+esc(short)+((s.done||s.makeup)?" ✓":"")+'</span></span>';
+        lines+='<span class="line"><span class="dot '+s.kind+'"></span><span>'+esc(short)+((s.done||s.makeup)?" ✓":"")+(s._hrHi?' <span class="hrhi-mark" title="심박 기준 초과">♥'+s.hr+'</span>':'')+'</span></span>';
       });
       b.innerHTML='<span class="num'+(dowFor(day.d)==="일"?" sun":"")+'">'+day.d+'<span class="dow-s">'+dowFor(day.d)+'</span></span>'+lines;
       b.addEventListener("click",function(){selectDay(day.d,true);});
@@ -3458,7 +3474,7 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       var st=s.done?' <span class="badge done" style="margin-left:0">달성</span>':(s.missed?' <span class="badge partial" style="margin-left:0">미실시</span>':"");
       if(s.makeup){st+=' <span class="badge done" style="margin-left:0">'+E(s.makeup)+'</span>';}
       if(s.garmin){st+=' <span class="ext-tag">가민 실측</span>';}
-      return '<div class="row"><dt>'+label+'</dt><dd>'+(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+E(s.label)+st+'</dd></div>';
+      return '<div class="row"><dt>'+label+'</dt><dd>'+(s.kind==="stair"?'<span class="badge stair" style="margin-left:0">🪜 스텝밀</span> ':'')+E(s.label)+st+hrBadge(s)+'</dd></div>';
     }
     function moreLine(label,s,skipWeightDetail){
       if(!s||s.kind==="none"){return "";}
@@ -3719,7 +3735,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     else {v={k:"go",t:"그대로",s:"계획대로 진행 · 이지·LSD는 심박 143 이하"};}
     if(hold){ /* 잠정 기간에는 러닝·근력을 권하지 않는다 */
       if(rd<25||(rd<50&&sleepShort)){v={k:"rest",t:"쉬기",s:"걷기도 20분 안쪽으로 짧게 · 낮 시간에"};}
-      else {v={k:"easy",t:"걷기만",s:"평지 걷기 20~40분 · 낮 시간 · 따뜻한 복장 · 대화 가능한 속도"};}
+      else {v={k:"easy",t:"가볍게",s:"대화 가능한 유산소"+(typeof HH.hrLimit==="number"?" · 심박 "+HH.hrLimit+" 이하":"")+" · 갑자기 올리지 않기"};}
     }
     /* 다음 계획 — 기준일부터 아직 하지 않은(완료·미실시 표시 없는) 러닝·웨이트 */
     var plan=null, D=DAYS;
@@ -3730,11 +3746,11 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
         if(hold){ if(x.walk&&!x.light){items.push(p[1]+" "+(x.label||x.short));} else if(x.kind==="run"||x.kind==="weight"){items.push(p[1]+" "+(x.short||x.label)+" 쉬기");} }
         else if(x.kind==="run"||x.kind==="weight"){items.push(p[1]+" "+(x.short||x.label));}
       });
-      if(items.length){if(hold&&items.every(function(t){return / 쉬기$/.test(t);})){items.push("대신 낮 평지 걷기 20~30분");} plan={d:d,items:items};}
+      if(items.length){if(hold&&items.every(function(t){return / 쉬기$/.test(t);})){items.push("대신 대화 가능한 유산소·걷기");} plan={d:d,items:items};}
     }
     var html='<h3>오늘 판단 <span class="muted" style="font-weight:600">— '+esc(rec.d)+' 가민 값 기준</span></h3>';
     html+='<div class="judge-verdict"><span class="jv '+v.k+'">'+v.t+'</span><span class="jv-sub">'+v.s+'</span></div>';
-    if(hold){html+='<p class="small" style="margin:6px 0 0"><b>'+esc(HH.note||"병원 확인 전 잠정 기준")+'</b> — 러닝·근력은 쉰다. '+esc((HH.rules||[]).join(" · "))+(HH.conditional&&HH.conditional.length?' <span class="muted">('+esc(HH.conditional.join(" · "))+')</span>':'')+'</p>';}
+    if(hold){html+='<p class="small" style="margin:6px 0 0"><b>'+esc(HH.note||"병원 확인 전 잠정 기준")+'</b> — '+esc((HH.allowed||[]).concat(HH.rules||[]).join(" · "))+(HH.stopped&&HH.stopped.length?' <span class="muted">(피하기: '+esc(HH.stopped.join(" · "))+')</span>':'')+'</p>';}
     var gm=[];
     if(rec.status){gm.push(["트레이닝 상태",esc(rec.status)]);}
     if(typeof rec.acute==="number"){gm.push(["단기 부하",rec.acute+(rec.acuteSt?" <small>"+esc(rec.acuteSt)+"</small>":"")]);}
@@ -3752,7 +3768,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     } else {
       html+='<div class="judge-plan">이번 달 남은 계획 없음</div>';
     }
-    if(hold){html+='<p class="tiny-muted">병원 확인 전 잠정 기간이라 판단은 \u0027걷기만\u0027 또는 \u0027쉬기\u0027(준비 상태 25 미만이거나 50 미만에 수면 부족) 두 가지만 낸다. 기간은 data/health.js의 HOLD에서 바꾼다.</p>';} else
+    if(hold){html+='<p class="tiny-muted">병원 확인 전 잠정 기간이라 판단은 \u0027가볍게\u0027(잠정 기준 안에서) 또는 \u0027쉬기\u0027(준비 상태 25 미만이거나 50 미만에 수면 부족) 두 가지만 낸다. 기간은 data/health.js의 HOLD에서 바꾼다.</p>';} else
     html+='<p class="tiny-muted">준비 상태 50 미만, HRV가 앞 13일 평균보다 8% 넘게 낮음, 안정시 심박이 앞 평균보다 5 이상 높음, 가민 단기 부하 \u0027높음\u0027, 수면 점수 60 미만이거나 필요량보다 1시간 넘게 부족, 주간 부하 1.5배 초과 중 하나라도 있으면 \u0027가볍게\u0027. 준비 상태 25 미만이거나 50 미만에 수면 부족이 겹치면 \u0027쉬기\u0027. 다음 계획이 내일이면 내일 아침 가민 준비 상태를 한 번 더 보고 50 아래면 한 단계 낮춘다.'+((TX.m12TrendAsOf||TX.trendAsOf)?" · "+esc(String(TX.m12TrendAsOf||TX.trendAsOf).replace(/<[^>]*>/g,"")):"")+'</p>';
     box.innerHTML=html;
   })();
