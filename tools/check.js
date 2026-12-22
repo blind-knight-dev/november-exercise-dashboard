@@ -137,6 +137,16 @@ files.forEach(function (f) {
       });
     });
   }
+  if (D.ACUTE_LOG != null) {
+    if (!Array.isArray(D.ACUTE_LOG)) { bad(f + ": ACUTE_LOG는 배열이어야 한다"); }
+    else { D.ACUTE_LOG.forEach(function (o, i) {
+      var w = f + ": ACUTE_LOG " + (i + 1) + "번째 줄";
+      if (!o || !/^\d{1,2}\/\d{1,2}$/.test(o.d || "")) { bad(w + " d는 \"M/D\" (예: \"12/22\")"); return; }
+      if (!(typeof o.load === "number" && o.load >= 0)) { bad(w + " (" + o.d + ") load는 숫자"); }
+      if ((o.lo != null || o.hi != null) && !(typeof o.lo === "number" && typeof o.hi === "number" && o.lo < o.hi)) { bad(w + " (" + o.d + ") 최적 범위는 lo < hi 숫자 둘 다"); }
+      if (o.st != null && typeof o.st !== "string") { bad(w + " (" + o.d + ") st는 글자"); }
+    }); }
+  }
   if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
   if (Array.isArray(D.TEN_K)) { D.TEN_K.forEach(function (r) { if (!/^(\d+:)?\d{1,2}:\d{2}$/.test(r.time)) { bad(f + ": TEN_K " + r.d + " 시간 형식은 59:12 또는 1:03:11"); } }); }
   if (D.TARGET_WEIGHT != null && typeof D.TARGET_WEIGHT !== "number") { bad(f + ": TARGET_WEIGHT는 숫자 또는 null"); }

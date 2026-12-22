@@ -107,6 +107,8 @@ window.DASH_DATA["2027-01"] = (function(){
   /* 최근 석 달 — 11월 · 12월 · 1월(진행 중). 11·12월 줄은 12월 파일 MONTH_CMP에서 가져온다(12월 줄 tag가 '진행 중'이면 '12월 파일 기준'). 1월 줄은 1월 동기화 때 고친다 */
   var CMP_JAN={m:"1월",tag:"진행 중",km:"0.00",cnt:0,pace:"–",hr:"–",w:0,wkg:"-",steps:"–",sn:"0일"};
   var MONTH_CMP=arr(DEC.MONTH_CMP).filter(function(c){return c.m==="11월"||c.m==="12월";}).map(function(c){var o={};for(var k in c){o[k]=c[k];} if(o.m==="12월"&&/진행/.test(o.tag)){o.tag="12월 파일 기준";} return o;}).concat([CMP_JAN]);
+  var ACUTE_JAN=[ /* 1월 단기 부하만 더한다 {d:"1/3", load:400, st:"최적", lo:350, hi:700, note:""} */ ];
+  var ACUTE_LOG=arr(DEC.ACUTE_LOG).concat(ACUTE_JAN); /* 4주 타임라인이 12월 값과 이어진다 */
   var TEN_K_JAN=[ /* 1월 새 10km 이상 기록 */ ];
   var TEN_K=arr(DEC.TEN_K).concat(TEN_K_JAN);
   var TARGET_WEIGHT=(typeof DEC.TARGET_WEIGHT==="number")?DEC.TARGET_WEIGHT:65;
@@ -130,5 +132,5 @@ window.DASH_DATA["2027-01"] = (function(){
     refPattern:"", refTread:"", refAb:"", refMob:"", refBase:"", refRule:""
   };
 
-  return {DAYS:DAYS, FORM_TEXT:FORM_TEXT, KEY_TEXT:KEY_TEXT, DUR:DUR, RUN_PLAN_KM:RUN_PLAN_KM, RUN_CANCELED_KM:RUN_CANCELED_KM, ACT:ACT, ACT_LAST:ACT_LAST, DATA_DAY:DATA_DAY, RECOVERY_14:RECOVERY_14, SLEEP_LOG:SLEEP_LOG, HEIGHT_M:HEIGHT_M, WEIGHT_LOG:WEIGHT_LOG, ASSIST_OFFSET:ASSIST_OFFSET, GEAR:GEAR, MONTH_CMP:MONTH_CMP, TEN_K:TEN_K, TARGET_WEIGHT:TARGET_WEIGHT, TARGET_DATE:TARGET_DATE, TARGET_FROM:TARGET_FROM, START_WEIGHT:START_WEIGHT, TEXT:TEXT};
+  return {DAYS:DAYS, FORM_TEXT:FORM_TEXT, KEY_TEXT:KEY_TEXT, DUR:DUR, RUN_PLAN_KM:RUN_PLAN_KM, RUN_CANCELED_KM:RUN_CANCELED_KM, ACT:ACT, ACT_LAST:ACT_LAST, DATA_DAY:DATA_DAY, RECOVERY_14:RECOVERY_14, SLEEP_LOG:SLEEP_LOG, HEIGHT_M:HEIGHT_M, WEIGHT_LOG:WEIGHT_LOG, ASSIST_OFFSET:ASSIST_OFFSET, GEAR:GEAR, MONTH_CMP:MONTH_CMP, TEN_K:TEN_K, TARGET_WEIGHT:TARGET_WEIGHT, TARGET_DATE:TARGET_DATE, TARGET_FROM:TARGET_FROM, START_WEIGHT:START_WEIGHT, ACUTE_LOG:ACUTE_LOG, TEXT:TEXT};
 })();
