@@ -3830,14 +3830,25 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
   })();
 
   /* ---- 가민 단기 부하 4주 타임라인 (2026-12-22) ----
-     값: 그 달 데이터의 ACUTE_LOG {d:"12/22", load:420, st:"최적", lo:최적 범위 아래, hi:위, note}
-         + RECOVERY_14의 acute·acuteSt (같은 날은 ACUTE_LOG가 우선). 최적 범위 lo·hi가 있는 날만 초록 띠를 그린다. */
+     값: 그 달 데이터의 ACUTE_LOG {d:"12/22", load:420, st:"최적", lo:최적 범위 아래, hi:위, note, src:"capture"(추정치)}
+         + RECOVERY_14의 acute·acuteSt. 우선순위: 캡처 추정치 < RECOVERY_14 < 정확한 ACUTE_LOG 줄. 최적 범위 lo·hi가 있는 날만 초록 띠를 그린다. */
   (function acuteCard(){
     var box=el(P+"Acute"); if(!box){return;}
     function isN(x){return typeof x==="number"&&isFinite(x);}
+    /* 우선순위: 캡처 추정치(src:"capture") < RECOVERY_14 acute < 정확한 ACUTE_LOG 줄 — 칸마다 덮어쓴다 */
     var map={};
-    (M.RECOVERY_14||[]).forEach(function(o){if(isN(o.acute)){map[o.d]={d:o.d,load:o.acute,st:o.acuteSt||"",src:"r"};}});
-    (M.ACUTE_LOG||[]).forEach(function(o){if(isN(o.load)){var m=map[o.d]||{d:o.d}; m.load=o.load; if(o.st){m.st=o.st;} if(isN(o.lo)&&isN(o.hi)&&o.lo<o.hi){m.lo=o.lo;m.hi=o.hi;} if(o.note){m.note=o.note;} m.src="a"; map[o.d]=m;}});
+    function put(o,load,st,lo,hi,note,est){
+      var m=map[o.d]||(map[o.d]={d:o.d});
+      if(isN(load)){m.load=load; m.est=est;}
+      if(st){m.st=st;}
+      if(isN(lo)&&isN(hi)&&lo<hi){m.lo=lo; m.hi=hi; m.bandEst=est;}
+      if(note){m.note=note;}
+    }
+    var AL=M.ACUTE_LOG||[];
+    AL.forEach(function(o){if(o&&o.src==="capture"){put(o,o.load,o.st,o.lo,o.hi,"",true);}});
+    (M.RECOVERY_14||[]).forEach(function(o){if(o&&isN(o.acute)){put(o,o.acute,o.acuteSt||"",null,null,"",false);}});
+    AL.forEach(function(o){if(o&&o.src!=="capture"){put(o,o.load,o.st,o.lo,o.hi,o.note,false);}});
+    Object.keys(map).forEach(function(k){if(!isN(map[k].load)){delete map[k];}});
     var pts=Object.keys(map).map(function(k){var o=map[k]; o.t=mdDate(o.d); return o;}).sort(function(a,b){return a.t-b.t;});
     if(!pts.length){box.innerHTML='<h3>가민 단기 부하</h3><p class="small muted">아직 값이 없다 — ACUTE_LOG에 {d:"M/D", load:숫자, st:"최적"} 줄을 넣는다.</p>';return;}
     var last=pts[pts.length-1], end=last.t, start=addDays(end,-27);
@@ -3845,7 +3856,7 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     function stK(t){t=String(t||"");return /최적/.test(t)?"ok":/낮/.test(t)?"low":/과|매우/.test(t)?"over":/높/.test(t)?"high":"low";}
     var html='<h3>가민 단기 부하 <span class="muted" style="font-weight:600">— 최근 4주 · 가민 커넥트 값</span></h3>';
     html+='<div class="acute-head"><span class="av">'+last.load+'</span>'+(last.st?'<span class="acute-st '+stK(last.st)+'">'+esc(last.st)+'</span>':'')+'<span class="small muted">'+esc(last.d)+(last.note?' · '+esc(last.note):'')+'</span>';
-    if(isN(last.lo)){html+='<span class="small">최적 범위 '+last.lo+'~'+last.hi+'</span>';}
+    if(isN(last.lo)){html+='<span class="small">최적 범위 '+last.lo+'~'+last.hi+(last.bandEst?' <span class="muted">(캡처 추정)</span>':'')+'</span>';}
     html+='</div>';
     var W=360,H=170,ML=32,MR=10,MT=12,MB=22, span=27;
     var vals=pts.map(function(o){return o.load;}); pts.forEach(function(o){if(isN(o.hi)){vals.push(o.hi);}});
@@ -3863,11 +3874,11 @@ window.dashRenderJudge=function(KEY, PANEL){ try { (function(){
     });
     for(var w=0; w<=3; w++){var tt=addDays(start,w*7+3); svg+='<text x="'+X(tt)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+md(tt)+'</text>';}
     if(pts.length>1){svg+='<polyline points="'+pts.map(function(o){return X(o.t)+","+Yv(o.load);}).join(" ")+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"></polyline>';}
-    pts.forEach(function(o){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(o.load)+'" r="3" fill="var(--ink)"><title>'+esc(o.d)+' '+o.load+(o.st?' '+esc(o.st):'')+'</title></circle>';});
+    pts.forEach(function(o){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(o.load)+'" r="3" fill="var(--ink)"><title>'+esc(o.d)+' '+o.load+(o.st?' '+esc(o.st):'')+(isN(o.lo)?' (범위 '+o.lo+'~'+o.hi+(o.bandEst?' 추정':'')+')':'')+(o.est?' · 캡처 추정':'')+'</title></circle>';});
     svg+='</svg>';
     html+=svg;
-    var nBand=pts.filter(function(o){return isN(o.lo);}).length;
-    html+='<p class="tiny-muted">검은 선 = 일별 단기 부하(최근 4주 중 '+pts.length+'일 기록) · 초록 띠 = 가민 최적 범위'+(nBand?'('+nBand+'일)':'(아직 없음 — ACUTE_LOG에 lo·hi를 넣으면 보인다)')+'. 값은 ACUTE_LOG와 RECOVERY_14의 acute에서 가져오고, 같은 날은 ACUTE_LOG가 우선이다. 단기 부하는 가민이 계산한 최근 7일 운동 부하 합으로 러닝 외 운동도 들어간다.</p>';
+    var nBand=pts.filter(function(o){return isN(o.lo);}).length, nBandEst=pts.filter(function(o){return isN(o.lo)&&o.bandEst;}).length, nEst=pts.filter(function(o){return o.est;}).length;
+    html+='<p class="tiny-muted">검은 선 = 일별 단기 부하(최근 4주 중 '+pts.length+'일'+(nEst?' · 그중 '+nEst+'일은 가민 화면 캡처에서 읽은 추정치':'')+') · 초록 띠 = 가민 최적 범위'+(nBand?'('+nBand+'일'+(nBandEst?' · '+nBandEst+'일은 캡처 추정치, 오차 약 ±10':'')+')':'(아직 없음 — ACUTE_LOG에 lo·hi를 넣으면 보인다)')+'. 값은 ACUTE_LOG와 RECOVERY_14의 acute에서 가져온다. 같은 날은 정확한 값(ACUTE_LOG 줄 > RECOVERY_14)이 캡처 추정치보다 우선한다. 단기 부하는 가민이 계산한 최근 7일 운동 부하 합으로 러닝 외 운동도 들어간다.</p>';
     box.innerHTML=html;
   })();
 

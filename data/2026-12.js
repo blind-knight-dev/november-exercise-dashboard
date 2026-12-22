@@ -180,10 +180,41 @@ window.DASH_DATA["2026-12"] = (function(){
     {name:"Novablast 6",km:16.5,life:650,act:3,last:"12/3",memo:"트레드밀 기본"},
     {name:"ONEMIX O-Suspension",km:8.2,life:600,act:2,last:"12/1",memo:"발 안쪽 쓸림 — 힐 락·두꺼운 양말"}
   ];
-  /* 가민 단기 부하 — '단기 부하' 카드(최근 4주 타임라인)용 (2026-12-22). 한 줄 = {d:"M/D", load:숫자, st:"최적|낮음|높음…", lo:최적 범위 아래, hi:위, note:"출처·시각"}
+  /* 가민 단기 부하 — '단기 부하' 카드(최근 4주 타임라인)용 (2026-12-22). 한 줄 = {d:"M/D", load:숫자, st:"최적|낮음|높음…", lo:최적 범위 아래, hi:위, note:"출처·시각", src:"capture"(화면 캡처 추정치일 때만)}
      load·st는 가민 단기 부하 화면 값, lo·hi는 그날 가민 최적 범위(초록 띠) — 모르면 비운다. RECOVERY_14의 acute도 카드에 함께 쓰이고, 같은 날은 이 배열이 우선한다. */
   var ACUTE_LOG=[
-    {d:"12/22", load:420, st:"최적", note:"12/22 스텝밀 뒤 가민 커넥트 단기 부하 화면"}
+    {d:"12/22", load:420, st:"최적", note:"12/22 스텝밀 뒤 가민 커넥트 단기 부하 화면"},
+    /* 아래는 12/22 가민 커넥트 모바일 '단기 부하 4주 타임라인' 캡처의 픽셀 위치로 읽은 추정치 (src:"capture", 오차 약 ±10).
+       세로축 눈금 920·80 줄과 11/25~12/22 날짜 점 28개로 맞췄고, 같은 날 RECOVERY_14 값과 대부분 ±8 안에서 일치한다.
+       같은 날 피클이 정확한 값을 적으면(RECOVERY_14 acute, 또는 src 없는 ACUTE_LOG 줄) 그 값이 우선한다. */
+    {d:"11/25", load:369, lo:370, hi:686, src:"capture"},
+    {d:"11/26", load:450, lo:373, hi:691, src:"capture"},
+    {d:"11/27", load:363, lo:365, hi:676, src:"capture"},
+    {d:"11/28", load:282, lo:360, hi:667, src:"capture"},
+    {d:"11/29", load:457, lo:375, hi:695, src:"capture"},
+    {d:"11/30", load:477, lo:380, hi:703, src:"capture"},
+    {d:"12/1", load:477, lo:380, hi:704, src:"capture"},
+    {d:"12/2", load:512, lo:385, hi:714, src:"capture"},
+    {d:"12/3", load:607, lo:395, hi:731, src:"capture"},
+    {d:"12/4", load:633, lo:398, hi:737, src:"capture"},
+    {d:"12/5", load:537, lo:396, hi:735, src:"capture"},
+    {d:"12/6", load:727, lo:414, hi:767, src:"capture"},
+    {d:"12/7", load:620, lo:420, hi:777, src:"capture"},
+    {d:"12/8", load:813, lo:439, hi:814, src:"capture"},
+    {d:"12/9", load:673, lo:439, hi:813, src:"capture"},
+    {d:"12/10", load:577, lo:431, hi:799, src:"capture"},
+    {d:"12/11", load:469, lo:421, hi:782, src:"capture"},
+    {d:"12/12", load:416, lo:423, hi:773, src:"capture"},
+    {d:"12/13", load:426, lo:418, hi:769, src:"capture"},
+    {d:"12/14", load:339, lo:404, hi:749, src:"capture"},
+    {d:"12/15", load:258, lo:391, hi:723, src:"capture"},
+    {d:"12/16", load:181, lo:377, hi:698, src:"capture"},
+    {d:"12/17", load:130, lo:361, hi:668, src:"capture"},
+    {d:"12/18", load:82, lo:346, hi:639, src:"capture"},
+    {d:"12/19", load:128, lo:332, hi:614, src:"capture"},
+    {d:"12/20", load:110, lo:320, hi:591, src:"capture"},
+    {d:"12/21", load:255, lo:326, hi:598, src:"capture"},
+    {d:"12/22", load:419, lo:330, hi:611, src:"capture"}
   ];
 
   var MONTH_CMP=[ /* 10·11·12월 핵심 지표 */

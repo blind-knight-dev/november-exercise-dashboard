@@ -145,6 +145,7 @@ files.forEach(function (f) {
       if (!(typeof o.load === "number" && o.load >= 0)) { bad(w + " (" + o.d + ") load는 숫자"); }
       if ((o.lo != null || o.hi != null) && !(typeof o.lo === "number" && typeof o.hi === "number" && o.lo < o.hi)) { bad(w + " (" + o.d + ") 최적 범위는 lo < hi 숫자 둘 다"); }
       if (o.st != null && typeof o.st !== "string") { bad(w + " (" + o.d + ") st는 글자"); }
+      if (o.src != null && o.src !== "capture") { bad(w + " (" + o.d + ") src는 \"capture\"(화면 캡처 추정치)만 쓴다 — 정확한 값이면 src를 빼기"); }
     }); }
   }
   if (Array.isArray(D.WEIGHT_LOG)) { D.WEIGHT_LOG.forEach(function (w) { if (!(typeof w.kg === "number" && w.kg > 30 && w.kg < 200)) { bad(f + ": WEIGHT_LOG " + w.d + " kg 값이 이상하다"); } }); }
