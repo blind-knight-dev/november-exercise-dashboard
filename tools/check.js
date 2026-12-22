@@ -33,10 +33,24 @@ srcs.filter(function (s) { return /^data\//.test(s); }).forEach(function (s) {
   if (!fs.existsSync(path.join(root, s))) { bad("index.html이 불러오는 " + s + " 파일이 없다"); }
 });
 var allText = {};
+/* 경고 — 점검은 통과시키되 눈에 띄게 알린다 (2026-12-22) */
+var warns = [];
+function warn(m) { warns.push(m); }
+/* 심박 점검 기준일 — data/health.js HOLD.from (없으면 2026-12-18). 이 날부터의 실시 기록만 hr을 본다 */
+var HR_FROM = "2026-12-18";
+try {
+  var hb = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(dataDir, "health.js"), "utf8"), hb);
+  var hh = hb.window.DASH_HEALTH && hb.window.DASH_HEALTH.HOLD;
+  if (hh && /^\d{4}-\d{2}-\d{2}$/.test(hh.from || "")) { HR_FROM = hh.from; }
+} catch (e) { /* health.js 오류는 아래 4)에서 알린다 */ }
+/* 실제 달 파일은 같은 상자에서 차례로 읽는다 — 1월 파일이 12월 파일 값을 이어 받기 때문 (template-는 따로) */
+var shared = { window: {}, console: console };
 files.forEach(function (f) {
   var key = f.replace(/\.js$/, "").replace(/^template-/, ""), y = +key.slice(0, 4), mo = +key.slice(5, 7);
   var daysInMonth = new Date(y, mo, 0).getDate();
-  var sandbox = { window: {}, console: console };
+  var isTpl = /^template-/.test(f);
+  var sandbox = isTpl ? { window: {}, console: console } : shared;
   try { vm.runInNewContext(fs.readFileSync(path.join(dataDir, f), "utf8"), sandbox, { filename: "data/" + f }); }
   catch (e) { bad("data/" + f + " 읽기 오류: " + e.message + " — 쉼표·따옴표·괄호를 먼저 확인"); return; }
   var D = sandbox.window.DASH_DATA && sandbox.window.DASH_DATA[key];
@@ -63,6 +77,33 @@ files.forEach(function (f) {
     });
   });
   if (!(typeof D.DATA_DAY === "number" && D.DATA_DAY >= 0 && D.DATA_DAY <= daysInMonth)) { bad(f + ": DATA_DAY는 0~" + daysInMonth + " 숫자여야 한다 (지금 " + D.DATA_DAY + ")"); }
+  /* 앞 달에서 이어 받은 값 — 1월 파일은 12월 파일을 읽어 잇는다 (2026-12-22) */
+  if (!isTpl && key === "2027-01") {
+    var P = shared.window.DASH_DATA && shared.window.DASH_DATA["2026-12"];
+    if (P) {
+      var lw = (P.WEIGHT_LOG || []).length, lr = (P.RECOVERY_14 || []).length;
+      if ((D.WEIGHT_LOG || []).length < lw) { bad(f + ": WEIGHT_LOG가 12월 기록(" + lw + "줄)을 이어 받지 못했다"); }
+      if (lr && !(D.RECOVERY_14 || []).length) { bad(f + ": RECOVERY_14가 12월 기록을 이어 받지 못했다"); }
+      if (D.TARGET_WEIGHT !== P.TARGET_WEIGHT || D.TARGET_DATE !== P.TARGET_DATE) { bad(f + ": TARGET_WEIGHT·TARGET_DATE가 12월 파일과 다르다"); }
+      notes.push(f + " — 12월에서 이어 받음: 체중 " + (D.WEIGHT_LOG || []).length + "줄 · 회복 " + (D.RECOVERY_14 || []).length + "줄 · 수면 " + (D.SLEEP_LOG || []).length + "줄 · 러닝화 " + (D.GEAR || []).length + "켤레 · 10km " + (D.TEN_K || []).length + "건");
+    }
+  }
+  /* (2026-12-22) 기준일 전인데 status:"planned"로 남은 날 · HOLD 기간 실시 기록의 평균 심박 hr 누락 */
+  if (!isTpl && typeof D.DATA_DAY === "number") {
+    var pend = DAYS.filter(function (day) { return day && day.d < D.DATA_DAY && day.status === "planned"; }).map(function (day) { return mo + "/" + day.d; });
+    if (pend.length) { warn(f + ": 기준일(" + mo + "/" + D.DATA_DAY + ") 전인데 status:\"planned\"로 남은 날 " + pend.length + "일 — " + pend.join(", ") + " (done · partial · missed로 마감)"); }
+    DAYS.forEach(function (day) {
+      if (!day) { return; }
+      var iso = y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (day.d < 10 ? "0" : "") + day.d;
+      if (iso < HR_FROM) { return; }
+      ["morning", "lunch", "evening"].forEach(function (k) {
+        var s = day[k];
+        if (!s || !s.done || s.light) { return; }
+        var aero = s.kind === "run" || s.kind === "stair" || s.kind === "bike" || s.walk;
+        if (aero && typeof s.hr !== "number") { warn(f + ": " + mo + "/" + day.d + " " + k + " 실시 기록(" + (s.walk ? "걷기" : s.kind) + ")에 평균 심박 hr 숫자가 없다 — 심박 130 초과 표시를 할 수 없다"); }
+      });
+    });
+  }
   if (typeof D.RUN_PLAN_KM !== "number") { bad(f + ": RUN_PLAN_KM 숫자가 없다"); }
   if (!D.TEXT || typeof D.TEXT !== "object") { bad(f + ": TEXT 묶음이 없다"); }
   else {
@@ -139,6 +180,7 @@ while ((t = tre.exec(html))) { if (!allText[t[1]]) { bad("index.html의 글 칸 
 })();
 
 notes.forEach(function (s) { console.log("· " + s); });
+if (warns.length) { console.log("\n경고 " + warns.length + "건 (점검은 통과):"); warns.forEach(function (w) { console.log("  ⚠ " + w); }); }
 if (problems.length) {
   console.error("\n문제 " + problems.length + "건:");
   problems.forEach(function (p) { console.error("  ✗ " + p); });

@@ -2341,8 +2341,46 @@
     if(am||pm){h+='<p class="small" style="margin:0 0 6px">최근 7일 평균 — 아침 <b>'+(am||"–")+'</b> · 저녁 <b>'+(pm||"–")+'</b></p>';}
     h+='<table class="htable"><thead><tr><th>날짜</th><th>아침 (수축/이완 맥박)</th><th>저녁</th></tr></thead><tbody>';
     B.slice(-10).reverse().forEach(function(o){h+='<tr><td>'+mdw(o.d)+(o.note?'<br><span class="muted">'+esc(o.note)+'</span>':'')+'</td><td>'+cell(o.am)+'</td><td>'+cell(o.pm)+'</td></tr>';});
-    out.push(h+'</tbody></table>'+(B.length>10?'<p class="tiny-muted">최근 10일만 표시 (전체 '+B.length+'일)</p>':'')+'</div>');
+    h+='</tbody></table>'+(B.length>10?'<p class="tiny-muted">최근 10일만 표시 (전체 '+B.length+'일)</p>':'');
+    h+=bpChart(B);
+    out.push(h+'</div>');
   })();
+  /* 가정혈압 추이 그래프 (2026-12-22) — 점: 측정값(아침 ● · 저녁 ○, 수축기 빨강 · 이완기 주황), 선: 일별 평균, 점선: 7일 이동평균(4일 이상일 때), 회색 점선: 참고 130/80 */
+  function bpChart(B){
+    function ok(x){return x&&x.length>=2&&typeof x[0]==="number"&&isFinite(x[0])&&typeof x[1]==="number"&&isFinite(x[1]);}
+    var days=B.map(function(o){
+      var am=(o.am||[]).filter(ok), pm=(o.pm||[]).filter(ok), all=am.concat(pm);
+      if(!all.length){return null;}
+      var sy=0,di=0; all.forEach(function(x){sy+=x[0];di+=x[1];});
+      return {d:o.d,t:pd(o.d),am:am,pm:pm,sys:sy/all.length,dia:di/all.length};
+    }).filter(Boolean);
+    if(!days.length){return "";}
+    var t0=days[0].t, t1=days[days.length-1].t, span=Math.max(1,(t1-t0)/86400000);
+    var vals=[]; days.forEach(function(o){o.am.concat(o.pm).forEach(function(x){vals.push(x[0],x[1]);});});
+    var yMax=Math.ceil((Math.max.apply(null,vals.concat([140]))+5)/10)*10, yMin=Math.floor((Math.min.apply(null,vals.concat([70]))-5)/10)*10;
+    var W=360,H=170,ML=30,MR=10,MT=10,MB=22;
+    function X(t){return days.length===1?ML+(W-ML-MR)/2:ML+(W-ML-MR)*((t-t0)/86400000)/span;}
+    function Yv(v){return MT+(H-MT-MB)*(yMax-v)/(yMax-yMin);}
+    var C={sys:"var(--red)",dia:"var(--amber)"};
+    var svg='<svg class="bpchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="가정혈압 추이" style="width:100%;max-width:560px;display:block;margin-top:10px">';
+    for(var g=yMin; g<=yMax; g+=20){svg+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(g)+'" y2="'+Yv(g)+'" stroke="var(--line)"></line><text x="'+(ML-4)+'" y="'+(Yv(g)+3.5)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+g+'</text>';}
+    [[130,"130"],[80,"80"]].forEach(function(r){svg+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Yv(r[0])+'" y2="'+Yv(r[0])+'" stroke="var(--muted)" stroke-dasharray="2 3"></line><text x="'+(W-MR)+'" y="'+(Yv(r[0])-3)+'" text-anchor="end" font-size="9.5" fill="var(--muted)">참고 '+r[1]+'</text>';});
+    /* 7일 이동평균 */
+    function ma(f){return days.map(function(o){var a=days.filter(function(p){return p.t<=o.t&&(o.t-p.t)/86400000<7;});var s0=0;a.forEach(function(p){s0+=p[f];});return {t:o.t,v:s0/a.length};});}
+    ["sys","dia"].forEach(function(f){
+      if(days.length>=2){svg+='<polyline points="'+days.map(function(o){return X(o.t)+","+Yv(o[f]);}).join(" ")+'" fill="none" stroke="'+C[f]+'" stroke-width="2" stroke-linejoin="round"></polyline>';}
+      if(days.length>=4){svg+='<polyline points="'+ma(f).map(function(o){return X(o.t)+","+Yv(o.v);}).join(" ")+'" fill="none" stroke="'+C[f]+'" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity=".7"></polyline>';}
+    });
+    days.forEach(function(o){
+      o.am.forEach(function(x){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(x[0])+'" r="3.2" fill="'+C.sys+'"></circle><circle cx="'+X(o.t)+'" cy="'+Yv(x[1])+'" r="3.2" fill="'+C.dia+'"></circle>';});
+      o.pm.forEach(function(x){svg+='<circle cx="'+X(o.t)+'" cy="'+Yv(x[0])+'" r="3.2" fill="var(--surface)" stroke="'+C.sys+'" stroke-width="1.6"></circle><circle cx="'+X(o.t)+'" cy="'+Yv(x[1])+'" r="3.2" fill="var(--surface)" stroke="'+C.dia+'" stroke-width="1.6"></circle>';});
+    });
+    var labs=days.length<=3?days:[days[0],days[Math.floor((days.length-1)/2)],days[days.length-1]];
+    labs.forEach(function(o){var dd=o.t;svg+='<text x="'+X(o.t)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+(dd.getMonth()+1)+'/'+dd.getDate()+'</text>';});
+    svg+='</svg>';
+    var last=days[days.length-1];
+    return svg+'<p class="tiny-muted" style="margin-top:4px"><span style="color:var(--red)">●</span> 수축기 · <span style="color:var(--amber)">●</span> 이완기 — 채운 점 아침, 빈 점 저녁 · 실선 일별 평균'+(days.length>=4?' · 점선 7일 이동평균':'')+' · 회색 점선 참고 130/80mmHg · 최근 '+mdw(last.d)+' 평균 '+Math.round(last.sys)+'/'+Math.round(last.dia)+' ('+days.length+'일 기록)</p>';
+  }
   /* 4) 두통 일기 */
   (function(){
     var A=(H.HEADACHE_LOG||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
@@ -2938,14 +2976,26 @@ window.dashRenderMonth=function(KEY, PANEL){ try { (function(){
       });
     });
     if(!rows.length){box.innerHTML='<div class="stair-empty">아직 스텝밀 기록이 없다.</div>'; if(foot){foot.textContent="";} return;}
-    var n=rows.length, fl=0, st=0, sec=0, rise=0;
-    rows.forEach(function(o){var s=o.s; fl+=(s.floors||0); st+=(s.steps||0); sec+=(s.sec||0); rise+=(s.rise||0);});
-    function nn(x){return x.toLocaleString();}
+    function num(x){return (typeof x==="number"&&isFinite(x))?x:0;} /* 빈 칸·글자는 0으로 (NaN 방지) */
+    function isNum(x){return typeof x==="number"&&isFinite(x);}
+    var n=rows.length, fl=0, st=0, sec=0, rise=0, load=0, loadN=0, hrW=0, hrSec=0, hrSum=0, hrN=0, hrPeak=null, holdN=0, overN=0;
+    rows.forEach(function(o){
+      var s=o.s; fl+=num(s.floors); st+=num(s.steps); sec+=num(s.sec); rise+=num(s.rise);
+      if(isNum(s.load)){load+=s.load; loadN++;}
+      if(isNum(s.hr)){hrSum+=s.hr; hrN++; if(isNum(s.sec)&&s.sec>0){hrW+=s.hr*s.sec; hrSec+=s.sec;}}
+      var pk=isNum(s.hrMax)?s.hrMax:(isNum(s.hr)?s.hr:null); if(pk!=null&&(hrPeak==null||pk>hrPeak)){hrPeak=pk;}
+      if(HRL){var key=Y+"-"+(MO<10?"0":"")+MO+"-"+(o.d<10?"0":"")+o.d; if(!(HRL.from&&key<HRL.from)&&!(HRL.until&&key>HRL.until)){holdN++; if(s._hrHi){overN++;}}}
+    });
+    var hrAvg=hrSec>0?Math.round(hrW/hrSec):(hrN?Math.round(hrSum/hrN):null);
+    function nn(x){return num(x).toLocaleString();}
     var h='<div class="stair-stat"><span>횟수</span><b>'+n+'<small>회</small></b></div>'+
       '<div class="stair-stat"><span>총 층수</span><b>'+nn(fl)+'<small>층</small></b></div>'+
       '<div class="stair-stat"><span>총 스텝</span><b>'+nn(st)+'<small>스텝</small></b></div>'+
       '<div class="stair-stat"><span>총 시간</span><b>'+fmtDur(sec)+'</b></div>';
     if(rise){h+='<div class="stair-stat"><span>총 상승</span><b>'+nn(rise)+'<small>m</small></b></div>';}
+    h+='<div class="stair-stat"><span>누적 운동 부하</span><b>'+(loadN?nn(Math.round(load)):'–')+'</b>'+(loadN&&loadN<n?'<small>'+loadN+'회분</small>':'')+'</div>';
+    h+='<div class="stair-stat"><span>평균 · 최대 심박</span><b>'+(hrAvg!=null?hrAvg:'–')+' · '+(hrPeak!=null?hrPeak:'–')+'<small>bpm</small></b></div>';
+    if(HRL){h+='<div class="stair-stat"'+(overN?' style="border-color:var(--red)"':'')+'><span>심박 '+HRL.hrLimit+' 초과 (잠정 기간)</span><b'+(overN?' style="color:var(--red)"':'')+'>'+overN+'<small>/ '+holdN+'회</small></b></div>';}
     box.innerHTML=h;
     if(foot){
       foot.textContent=rows.map(function(o){
