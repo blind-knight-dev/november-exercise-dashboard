@@ -7,6 +7,8 @@
    · 12월에서 이어지는 값(SLEEP_LOG · RECOVERY_14 · WEIGHT_LOG · GEAR · TEN_K)은 12월 파일 마지막 값을 옮겨 놓고 이어 붙인다.
    · 가민 숫자 칸(RECOVERY_14): ready·hrv·sleep 외에 acute·acuteSt·status·rhr·bb·vo2·recH·stress 를 숫자/글 칸에 따로 적는다.
    · 러닝·웨이트 칸 숫자: km · hr(평균 심박) · load(가민 운동 부하) — 본문 설명과 별도로 숫자로 적는다.
+   · 운동 시간 DUR {날짜:{run 러닝 · w 웨이트 · b 자전거 · wk 걷기 운동}} (초). 스텝밀은 STAIR_LOG 한 줄 {d, min, fl, hr} — 슬롯·DUR s는 적지 않는다.
+   · 글은 최종값만 적는다(잠정값 대비·정정 과정 금지). 잠정 기간 심박은 '잠정 기준 130 이내/초과'로 적는다.
    · 고친 뒤 확인: node tools/check.js
    ===================================================================== */
 window.DASH_DATA = window.DASH_DATA || {};

@@ -94,12 +94,15 @@ files.forEach(function (f) {
     if (pend.length) { warn(f + ": 기준일(" + mo + "/" + D.DATA_DAY + ") 전인데 status:\"planned\"로 남은 날 " + pend.length + "일 — " + pend.join(", ") + " (done · partial · missed로 마감)"); }
     DAYS.forEach(function (day) {
       if (!day) { return; }
+      var isoN = y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (day.d < 10 ? "0" : "") + day.d;
+      if (isoN >= HR_FROM && typeof day.note === "string" && /존2[^·—]{0,12}안/.test(day.note.replace(/<[^>]+>/g, ""))) { warn(f + ": " + mo + "/" + day.d + " note — 잠정 기간에는 '존2 안' 대신 '잠정 기준 130 이내/초과'로 쓴다"); }
       var iso = y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (day.d < 10 ? "0" : "") + day.d;
       if (iso < HR_FROM) { return; }
       ["morning", "lunch", "evening"].forEach(function (k) {
         var s = day[k];
         if (!s || !s.done || s.light) { return; }
         var aero = s.kind === "run" || s.kind === "stair" || s.kind === "bike" || s.walk;
+        ["label", "short", "timeDetail", "detail"].forEach(function (t) { if (typeof s[t] === "string" && /존2[^·—]{0,12}안/.test(s[t])) { warn(f + ": " + mo + "/" + day.d + " " + k + "." + t + " — 잠정 기간(" + HR_FROM + "~)에는 '존2 안' 대신 '잠정 기준 130 이내/초과'로 쓴다"); } });
         if (aero && typeof s.hr !== "number") { warn(f + ": " + mo + "/" + day.d + " " + k + " 실시 기록(" + (s.walk ? "걷기" : s.kind) + ")에 평균 심박 hr 숫자가 없다 — 심박 130 초과 표시를 할 수 없다"); }
       });
     });
@@ -118,7 +121,7 @@ files.forEach(function (f) {
       var di = +k;
       if (di < 1 || di > daysInMonth) { bad(f + ": 운동 시간 표에 없는 날짜 " + k); return; }
       var o = DUR[k] || {};
-      ["run", "w", "b", "s"].forEach(function (t) {
+      ["run", "w", "b", "s", "wk"].forEach(function (t) {
         if (o[t] != null && !(typeof o[t] === "number" && o[t] > 0)) { bad(f + ": 운동 시간 표 " + k + "일 " + t + "(초)는 양수 숫자여야 한다"); }
       });
       /* 스텝밀 슬롯(kind:"stair")의 sec 합과 DUR[날짜].s 가 같아야 한다 (2026-12-22) */
@@ -151,7 +154,7 @@ files.forEach(function (f) {
   }
   /* 화면 글에 바뀐 과정 문구 (2026-12-22) — 최종값만 적는다: 지시·옮김·이월·정정 전 값은 적지 않는다 */
   if (!isTpl) {
-    var HIST = /지시|옮겨|옮긴|옮겼|옮김|이월|에서 이동|앞당겨|에서 정정|로 정정|정정했/, hist = [];
+    var HIST = /지시|옮겨|옮긴|옮겼|옮김|이월|에서 이동|앞당겨|에서 정정|로 정정|정정했|19:00 잠정|잠정 [0-9][0-9,]*보|대비 [+−-][0-9,]+보|→ 최종/, hist = [];
     var look = function (where, v) { if (typeof v === "string") { var m = v.replace(/<[^>]+>/g, "").match(HIST); if (m) { hist.push(where + "(" + m[0] + ")"); } } };
     Object.keys(D.TEXT || {}).forEach(function (k) { look("TEXT." + k, D.TEXT[k]); });
     Object.keys(D.KEY_TEXT || {}).forEach(function (k) { look("KEY_TEXT." + k, D.KEY_TEXT[k]); });
