@@ -92,9 +92,9 @@ window.DASH_DATA["2027-01"] = (function(){
   var DUR={}; /* 운동 시간(초) — {날짜:{run:초, w:초, b:초, s:스텝밀 초}} · s는 같은 날 kind:"stair" 슬롯의 sec 합과 같아야 한다 */
   var RUN_PLAN_KM=0; /* 1월 러닝 목표 km — 계획을 정하면 숫자로 고정 */
   var RUN_CANCELED_KM=0;
-  var ACT={}; /* 걸음·층 — {날짜:{s:걸음, f:오른 층, dn:내려간 층, note:"최종"}} */
-  var ACT_LAST=0;
-  var DATA_DAY=0; /* 데이터 기준일 — 1월 N일 (1월 1일 첫 동기화 때 1) */
+  var ACT={1:{s:34,f:0,dn:0,note:"07:00 기준"}}; /* 걸음·층 — {날짜:{s:걸음, f:오른 층, dn:내려간 층, note:"최종"}} */
+  var ACT_LAST=1;
+  var DATA_DAY=1; /* 데이터 기준일 — 1월 N일 (1월 1일 첫 동기화 때 1) */
 
   var RECOVERY_JAN=[ /* 1월 줄만 더한다 {d:"1/1",sleep:점수,hrv:ms,ready:준비 상태, status:"트레이닝 상태",acute:단기 부하,acuteSt:"낮음",rhr:안정시 심박,bb:바디 배터리,vo2:44,recH:회복 시간(h),stress:스트레스} */ ];
   var RECOVERY_14=arr(DEC.RECOVERY_14).concat(RECOVERY_JAN).slice(-14); /* 12월 끝 + 1월 → 최근 14줄 */
@@ -107,7 +107,7 @@ window.DASH_DATA["2027-01"] = (function(){
   var GEAR_JAN=null; /* 1월에 러닝화 누적을 새로 조회하면 12월 GEAR와 같은 모양의 배열을 넣는다 */
   var GEAR=GEAR_JAN||arr(DEC.GEAR);
   /* 최근 석 달 — 11월 · 12월 · 1월(진행 중). 11·12월 줄은 12월 파일 MONTH_CMP에서 가져온다(12월 줄 tag가 '진행 중'이면 '12월 파일 기준'). 1월 줄은 1월 동기화 때 고친다 */
-  var CMP_JAN={m:"1월",tag:"진행 중",km:"0.00",cnt:0,pace:"–",hr:"–",w:0,wkg:"-",steps:"–",sn:"0일"};
+  var CMP_JAN={m:"1월",tag:"진행 중",km:"0.00",cnt:0,pace:"–",hr:"–",w:0,wkg:"-",steps:"34",sn:"1일"};
   var MONTH_CMP=arr(DEC.MONTH_CMP).filter(function(c){return c.m==="11월"||c.m==="12월";}).map(function(c){var o={};for(var k in c){o[k]=c[k];} if(o.m==="12월"&&/진행/.test(o.tag)){o.tag="12월 파일 기준";} return o;}).concat([CMP_JAN]);
   var ACUTE_JAN=[ /* 1월 단기 부하만 더한다 {d:"1/3", load:400, st:"최적", lo:350, hi:700, note:""} */ ];
   var ACUTE_LOG=arr(DEC.ACUTE_LOG).concat(ACUTE_JAN); /* 4주 타임라인이 12월 값과 이어진다 */
@@ -121,15 +121,15 @@ window.DASH_DATA["2027-01"] = (function(){
   /* 글 칸 — 짧은 이름. 비워 둔 칸은 화면에 빈칸으로 나온다.
      12월에만 있던 참고 글(주간 루틴 · 트레드밀 · 웨이트 · 모빌리티 · 출발점 · 달리기 기준)은 아래 ref… 칸을 채우면 보이고, 없으면 숨는다. */
   var TEXT={
-    today:"",          /* 오늘 줄 (m12Today) */
+    today:"<b>1월 1일(금) · 신정 — 낮 야외 평지 걷기 30분 + 저녁 식후 제자리걷기 10~20분</b> — 수면·HRV·준비 상태 1/1 미집계(수면 데이터 누락 · 워치 마지막 동기화 03:19) · 최신 12/31 회복: 수면 <b>81점</b>(좋음 · 6시간 50분 · 00:35~07:26 · 권장 8시간 40분) · 준비 상태 <b>52</b>(중간 · 충분히 휴식 · 회복 시간 15h · 07:26 갱신) · HRV 69ms(균형 잡힘) · 안정시 심박 50bpm(7일 평균 52bpm) · 단기 부하 430(최적) · 트레이닝 상태 생산적 · VO₂ Max 44 · 바디 배터리 64(03:18 기준 · 충전 +23 / 소모 −2) · 걸음 34보(목표 11,550 · 0.0km · 294kcal · 오른 0층 / 내려간 0층 · 07:00 기준) · 체중 측정 없음(최신 12/25 84.7kg) · <span class=\"muted\">가민 기준 1월 1일 07:00</span>",          /* 오늘 줄 (m12Today) */
     headNote:"",       /* 변경 내역 */
     headSub:"신경과 외래 전 잠정 계획 — 대화 가능한 유산소 · 심박 130 이하 · 주중 점심 헬스장 트레드밀 걷기 · 주말 낮 야외 걷기 · 매일 저녁 식후 제자리걷기",
     kpiRunDaysFoot:"", kpiWeightFoot:"",
     runFoot:"", wFoot:"", bFoot:"",   /* 달성 게이지 아래 줄 (g12RunFoot 등) */
     timeNote:"", timeRunPlan:"",
-    trendAsOf:"", gearNote:"",
-    achieveList:"", achieveNote:"",
-    miles:"", chartNote:"", bodyList:"", footer:"2027년 1월은 신경과 외래 전 잠정 걷기 계획이다. 외래에서 재개 기준이 나오면 계획을 다시 짠다. 12월에서 이어지는 체중·수면·회복·러닝화·10km 기록은 12월 파일을 그대로 읽는다.",
+    trendAsOf:"1/1 07:00 조회", gearNote:"가민 장비 페이지 실측 누적 · 설정 수명 기준 (1/1 07:00 조회 · 변동 없음 · <b>Novablast 6 28.4/650km · 5활동 · 12/30</b> · EVO SL 26.0/600km · 7활동 · KS900 92.2/500km · 22활동 · ONEMIX 8.2)",
+    achieveList:"<li><span class=\"check\" aria-hidden=\"true\">○</span><span><span class=\"who\">걷기 계획 (1/1~, 신경과 외래 확인 전까지)</span> — 1/1·주말 낮 야외 평지 걷기 30~40분 · 주중 점심 헬스장 트레드밀 평지 걷기 30분 · 매일 저녁 식후 제자리걷기 10~20분 · 하루 운동 1회</span></li>\\n<li><span class=\"check\" aria-hidden=\"true\">○</span><span><span class=\"who\">강도</span> — 대화 가능한 속도 · 평균 심박 130 이하 · 갑자기 올리지 않기 · 운동 전 간식, 운동 후 바로 식사와 따뜻한 음료</span></li>\\n<li><span class=\"check\" aria-hidden=\"true\">○</span><span><span class=\"who\">러닝·근력</span> — 계획에 넣지 않는다 — 실시하면 계획 외로 기록하고 평균 심박이 130을 넘으면 표시한다</span></li>", achieveNote:"",
+    miles:"", chartNote:"1월은 신경과 외래 전 잠정 걷기 계획이라 러닝 계획이 없다. 외래에서 재개 기준이 나오면 계획을 다시 짠다.", bodyList:"<li>체중 — 10/27 90.5kg → 11/20 86.8kg → 11/26 86.6kg → 11/30 86.2kg → 12/7 87.0kg → 12/8 86.5kg → 12/16 85.0kg → 12/21 85.1kg → 12/23 85.0kg → 12/24 84.8kg → <b>12/25 84.7kg (최신 · 07:49 · BMI 28.0)</b> · 감량 중 (12/8 대비 −1.8kg · 12/25 84.7kg이 12월 최저)</li>\\n<li>VO₂ Max 44 (보통 · 12/19 44로 올라감 · 12/13 43.5) · 젖산 역치 171bpm / 5:46/km</li>\\n<li>존2 — 130~143bpm (만 38세 · 안정심박 53bpm 기준)</li>\\n<li>레이스 예상 (11/19) — 5K 26:44 · 10K 58:08 · 하프 2:18:13</li>\\n<li>러닝화 (1/1 07:00 가민 장비 페이지 · 변동 없음) — KS900 92.2/500km (22활동 · 12/21) · EVO SL 26.0/600km (7활동 · 12/25) · <b>Novablast 6 28.4/650km (5활동 · 12/30)</b> · ONEMIX O-Suspension 8.2/600km (2활동 · 12/1)</li>", footer:"2027년 1월은 신경과 외래 전 잠정 걷기 계획이다. 외래에서 재개 기준이 나오면 계획을 다시 짠다. 12월에서 이어지는 체중·수면·회복·러닝화·10km 기록은 12월 파일을 그대로 읽는다.",
     cmpNote:"11월 확정 · 12월 확정 · 1월 진행 중",
     refPattern:"", refTread:"", refAb:"", refMob:"", refBase:"", refRule:""
   };
